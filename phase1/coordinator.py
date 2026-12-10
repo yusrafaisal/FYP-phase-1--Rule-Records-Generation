@@ -57,11 +57,20 @@ def _date(s: str | None) -> str | None:
     return None
 
 
+def _hcpcs(value) -> tuple[str, str]:
+    """'J2356:Injection, tezepelumab-ekko, 1 mg' -> ('J2356', 'Injection, tezepelumab-ekko, 1 mg'): the code field holds the code only."""
+    m = re.match(r"^\s*([A-Z]\d{4})\b[\s:,\-]*(.*)$", str(value))
+    return (m.group(1), m.group(2).strip()) if m else (str(value).strip(), "")
+
+
 def build_envelope(doc: reader.Document, drug: str) -> dict:
     text = doc.raw_text[:6000]  # first pages incl. the running header (dates, line of business)
     info = llm.call_json(ENVELOPE_SYSTEM, text, stage="envelope", max_tokens=4000, effort="low")
     full = doc.raw_text
-    lob = (_first(r"Line of Business:\s*([A-Za-z ]+)", full) or "unknown").lower().strip()
+    lob = (_first(r"Line of Business:\s*([A-Za-z ]+)", full) or "").lower().strip()
+    if not lob:   # the profile lists text that identifies each line of business (e.g. Blue Shield: "Promise Health Plan" = medicaid)
+        variants = (doc.template.get("line_of_business_variants") or {}).values()
+        lob = next((v["line_of_business"] for v in variants if any(m in full for m in v.get("match", []))), "unknown")
     bt = info.get("benefit_type") if info.get("benefit_type") in ("medical", "pharmacy") else "pharmacy"
     rec_id = f"{reader.slugify(drug)}__{doc.payer_id}__{lob.replace(' ', '_')}"
     exclusions = []
@@ -74,11 +83,11 @@ def build_envelope(doc: reader.Document, drug: str) -> dict:
     return {
         "$schema": "rule_record_v2", "record_id": rec_id, "status": "draft",
         "policy_source": {"policy_number": _first(r"Policy (?:Number|No\.?)[:\s]+([A-Z0-9.\-]+)", full) or "UNKNOWN",
-                          "effective_date": _date(_first(r"Effective Date:\s*([A-Za-z0-9 ,/]+?)(?:\n|$)", full)),
+                          "effective_date": _date(_first(r"Effective Date[\s.:]*(\d{1,2}/\d{1,2}/\d{4}|[A-Z][a-z]+ \d{1,2}, \d{4})", full) or _first(r"Effective Date:\s*([A-Za-z0-9 ,/]+?)(?:\n|$)", full) or _first(r"Effective:\s*(\d{1,2}/\d{1,2}/\d{4})", full)),
                           "retrieved_date": date.today().isoformat(), "document_sha256": doc.sha256, "pdf_path": Path(doc.pdf_path).name,
                           "payer_name": doc.payer_id, "line_of_business": lob, "predecessor_policy_number": None, "related_policies": []},
         "service": {"drug_name": info.get("drug_name") or drug, "generic_name": info.get("generic_name") or "", "manufacturer": info.get("manufacturer"),
-                    "route": info.get("route") or "other", "hcpcs_codes": [{"code": c, "description": "", "source": {"page": None, "section": None, "policy": None}} for c in info.get("hcpcs_codes") or []],
+                    "route": info.get("route") or "other", "hcpcs_codes": [{"code": _hcpcs(c)[0], "description": _hcpcs(c)[1], "source": {"page": None, "section": None, "policy": None}} for c in info.get("hcpcs_codes") or []],
                     "admin_cpt_codes": [], "products_affected": info.get("products_affected")},
         "payer": {"payer_id": doc.payer_id, "payer_name": doc.payer_id},
         "benefit_routing": {"benefit_type": bt, "applies_to_this_request": True, "routing_notes": info.get("routing_notes") or "",
@@ -133,8 +142,10 @@ def draft(pdf_path: str, payer_id: str, drug: str, rounds: int = 1, workers: int
             try:
                 results.append((ind, f.result()))
             except Exception as e:  # one failing indication must not lose the others
-                log.append(f"{ind.indication_id}: FAILED ({type(e).__name__}: {str(e)[:200]}); not in the record")
-                record["review"]["auto_flags"].append(f"{ind.indication_id}: extraction failed, add it by hand or re-run")
+                log.append(f"{ind.indication_id}: FAILED ({type(e).__name__}: {str(e)[:200]}); kept as an EMPTY indication so it shows up as an error")
+                shell = {"indication_name": ind.name, "coverage_status": "addressed", "icd10_codes": [], "prescriber_specialties_accepted": [],
+                         "criteria_sets": [], "indication_id": ind.indication_id}
+                results.append((ind, (shell, verifier.check_indication(shell, ind, doc))))   # -> an 'empty_indication' error the fixer can act on
     d = Draft(record, doc, log=log)
     for ind, (raw, findings) in results:
         record["indications"].append(raw)
@@ -351,3 +362,25 @@ def auto_fix(d: Draft, rounds: int = 3, ai: bool = True, save=None, workers: int
     emit("done: nothing open" if not left else "done: still open in " + ", ".join(f"{i} ({_counts(d, i)[0]} errors, {_counts(d, i)[1]} warnings)" for i in left)
          + ". These need a decision from you: add a rule in 'Your rules' or tell the fixer exactly what to change.")
     return out
+
+
+def compare(old: dict, new: dict) -> list[str]:
+    """Plain-language list of what changed between two versions of a record (free, no model). Used by the page's 'Compare versions'."""
+    out = []
+    old_by = {i["indication_id"]: i for i in old.get("indications", [])}
+    for ind in new.get("indications", []):
+        iid = ind["indication_id"]
+        if iid not in old_by:
+            out.append(f"{iid}: new indication")
+            continue
+        lines = fixer.diff(old_by[iid], ind)
+        out += [f"{iid}: {x}" for x in lines]
+    out += [f"{iid}: indication is gone" for iid in old_by if iid not in {i["indication_id"] for i in new.get("indications", [])}]
+    if old.get("exclusions") != new.get("exclusions"):
+        out.append(f"exclusions: {len(old.get('exclusions', []))} -> {len(new.get('exclusions', []))} item(s)")
+    if old.get("review", {}).get("staff_rules", "") != new.get("review", {}).get("staff_rules", ""):
+        out.append("your rules: changed")
+    olds, news = old.get("review", {}).get("indication_status", {}), new.get("review", {}).get("indication_status", {})
+    out += [f"{i}: status {olds.get(i)} -> {news.get(i)}" for i in news if olds.get(i) != news.get(i)]
+    return out
+

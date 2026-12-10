@@ -1,5 +1,6 @@
 """Chat page: upload PDF -> draft + AI review of EVERY indication -> fix -> versions -> download.
 Run:  py -3 -m streamlit run app.py"""
+import difflib
 import json
 import os
 
@@ -71,6 +72,34 @@ with st.sidebar:
                 store.save(S.draft.record, f"went back to {pick.stem}")
                 S.banner = [f"Went back to {pick.stem}. Free checks re-run; press AI review all to get the reviewer's opinion on it."]
                 st.rerun()
+
+def compare_window(old_rec: dict, old_name: str, new_rec: dict):
+    """Both JSON files, wide: side by side, or as a text diff."""
+    side, text = st.tabs(["Side by side", "Text diff"])
+    with side:
+        c1, c2 = st.columns(2)
+        c1.markdown(f"**{old_name}**")
+        c1.json(old_rec, expanded=2)
+        c2.markdown("**Current**")
+        c2.json(new_rec, expanded=2)
+    with text:
+        a = json.dumps(old_rec, indent=2, ensure_ascii=False).splitlines()
+        b = json.dumps(new_rec, indent=2, ensure_ascii=False).splitlines()
+        st.code("\n".join(difflib.unified_diff(a, b, old_name, "current", lineterm="", n=2)) or "No difference.", language="diff")
+
+
+if S.draft is not None and len(store.versions(S.draft.record["record_id"])) > 1:
+    with st.sidebar:
+        st.divider()
+        st.header("3. Compare versions")
+        all_v = list(reversed(store.versions(S.draft.record["record_id"])))
+        old_pick = st.selectbox("Compare the current record with", all_v, index=min(1, len(all_v) - 1), key="compare_pick", format_func=lambda p: p.stem)
+        old_rec = store.load(old_pick)
+        changes = coordinator.compare(old_rec, S.draft.record)
+        st.caption(f"Changes since {old_pick.stem}: {len(changes)}")
+        st.code("\n".join(changes) or "No difference.", language=None, wrap_lines=True)
+        if hasattr(st, "dialog") and st.button("Open both JSON files side by side"):
+            st.dialog(f"{old_pick.stem} vs current", width="large")(lambda: compare_window(old_rec, old_pick.stem, S.draft.record))()
 
 d = S.draft
 if d is None:

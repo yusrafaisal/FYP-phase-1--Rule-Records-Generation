@@ -95,8 +95,12 @@ def check_fix(before: dict, after: dict) -> list[str]:
     a = {norm(str(c.get("description"))) for c in _criteria(after).values()}
     if b and len(b & a) / len(b) < MIN_PRESERVED:
         problems.append(f"only {len(b & a)} of {len(b)} old criteria survive; the fix rewrote too much")
-    if before.get("criteria_sets") and len(before.get("criteria_sets", [])) != len(after.get("criteria_sets", [])):   # an EMPTY indication may gain its first sets
-        problems.append(f"the number of criteria sets changed ({len(before.get('criteria_sets', []))} -> {len(after.get('criteria_sets', []))}); a fix must not add or remove a whole set")
+    bp = [cs.get("therapy_phase") for cs in before.get("criteria_sets", [])]
+    ap = [cs.get("therapy_phase") for cs in after.get("criteria_sets", [])]
+    if len(bp) != len(ap):
+        adds_missing_phase = len(ap) > len(bp) and len(set(ap)) == len(ap) and set(bp) <= set(ap)   # e.g. the PDF's Reauthorization set was missing
+        if not adds_missing_phase:
+            problems.append(f"the number of criteria sets changed ({len(bp)} -> {len(ap)}); a fix may add a phase that is missing (initial/continuation) but must not remove a set or add a second set for the same phase")
     def dups(raw):
         """Same text twice in the SAME place. The same PDF sentence in the Part B branch and the Part D branch is normal."""
         seen = []

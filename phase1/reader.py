@@ -112,8 +112,9 @@ def select_region(lines: list[Line], template: dict) -> list[Line]:
     return out
 
 
-_MARK = re.compile(r"^(?:[•●◦▪*\-–—]\s*|\(?[A-Za-z0-9]{1,4}[.)]\s+|(?:Criteria|Exclusion)\s*#\d+)")
-_LEAD = re.compile(r"^(?:(?:Criteria|Exclusion)\s*#\d+\s*|[•●◦▪\-–—]\s*|\(?[A-Za-z0-9]{1,4}[.)]\s+)")
+_MARK = re.compile(r"^(?:[•●◦▪*\-–—]\s*|\(?[A-Za-z0-9]{1,4}[.)](?:\s+|$)|(?:Criteria|Exclusion)\s*#\d+)")   # "2." alone on a line is a marker too
+_LEAD = re.compile(r"^(?:(?:Criteria|Exclusion)\s*#\d+\s*|[•●◦▪\-–—]\s*|\(?[A-Za-z0-9]{1,4}[.)](?:\s+|$))")
+_ABBREV_END = re.compile(r"\b(?:e\.g|i\.e|etc|vs)\.$", re.I)   # a line ending like this is not the end of a sentence
 
 
 def _join(parts: list[str]) -> str:
@@ -141,20 +142,35 @@ def drop_boilerplate_note(lines: list[Line], template: dict) -> list[Line]:
     return out
 
 
-def split_items(lines: list[Line]) -> list[Item]:
-    """Group lines into requirement-sized items: a new item starts at a bullet/number marker or after a sentence end."""
+def _is_label(t: str, labels: frozenset) -> bool:
+    """A section label, not requirement text: 'Reauthorization', 'Covered Doses:', 'ICD-10:'. Labels = the profile's phase words,
+    or any short line (4 words or fewer) that ends with a colon."""
+    t = t.strip()
+    return bool(t) and (norm(t.rstrip(":")) in labels or (t.endswith(":") and len(t.split()) <= 4))
+
+
+def split_items(lines: list[Line], labels: frozenset = frozenset()) -> list[Item]:
+    """Group lines into requirement-sized items: a new item starts at a bullet/number marker, after a sentence end, and around labels."""
     items: list[Item] = []
     cur: list[str] = []
     page = 1
-    for p, t in lines:
-        if cur and (_MARK.match(t) or cur[-1].rstrip().endswith((".", "?", ":", "!"))):
+
+    def flush():
+        nonlocal cur
+        if cur:
             items.append(Item(page, _join(cur)))
             cur = []
+
+    for p, t in lines:
+        lab = _is_label(t, labels)
+        if cur and (lab or _MARK.match(t) or (cur[-1].rstrip().endswith((".", "?", ":", "!")) and not _ABBREV_END.search(cur[-1].rstrip()))):
+            flush()
         if not cur:
             page = p
         cur.append(t)
-    if cur:
-        items.append(Item(page, _join(cur)))
+        if lab:
+            flush()
+    flush()
     for it in items:
         it.text = _LEAD.sub("", it.text, count=1).strip()
     return [it for it in items if it.text]
@@ -181,14 +197,15 @@ def _list_lines(region: list[Line], template: dict) -> set[int]:
 
 
 def not_covered_items(doc: Document) -> list[dict]:
-    """The policy's own list of conditions that are NOT covered (profile: exclusion_section.heading_pattern, e.g. Cigna's
-    'CONDITIONS NOT COVERED') -> one record-level exclusion per numbered item, as in samples_rr/xolair__cigna__commercial.json.
-    Pure code: nothing is paraphrased, the item's own title and the PDF text are copied."""
+    """The policy's own list of conditions that are NOT covered (profile: exclusion_section.heading_pattern) -> one record-level
+    exclusion per item, as in samples_rr/xolair__cigna__commercial.json. Two layouts: numbered items (Cigna 'CONDITIONS NOT COVERED')
+    and a plain list under a sentence (UHC '<Drug> is unproven and not medically necessary for the treatment of:').
+    Pure code: nothing is paraphrased, the PDF's own text is copied. Humana has no such list: its exclusions are real criteria."""
     pat = (doc.template.get("exclusion_section") or {}).get("heading_pattern")
     if not pat:
         return []
     try:
-        head = re.compile(rf"\s*(?:{pat})\s*:?\s*", re.I)
+        head = re.compile(rf"\s*(?:{pat.replace('<Drug>', '.+?')})\s*:?\s*", re.I)
     except re.error:
         return []
     sm = doc.template.get("section_map", {})
@@ -199,22 +216,33 @@ def not_covered_items(doc: Document) -> list[dict]:
     start = next((i for i, (_, t) in enumerate(doc.lines) if head.fullmatch(t)), None)
     if start is None:
         return []
-    heading_text = doc.lines[start][1].strip()
-    items: list[tuple[int, list[str]]] = []
+    heading_text = doc.lines[start][1].strip().rstrip(":")
+    body: list[Line] = []
     for p, t in doc.lines[start + 1:]:
         if _heading_key(t) in stop:
             break
-        if re.match(r"^\d+\.\s+\S", t):
+        if t.strip() and not re.match(r"^\s*Page \d+ of \d+", t):
+            body.append((p, t))
+    section = heading_text.title() if heading_text.isupper() else heading_text
+    numbered = any(re.match(r"^\d+\.\s+\S", t) for _, t in body)
+    items: list[tuple[int, list[str]]] = []
+    for p, t in body:
+        if not numbered:
+            t = _LEAD.sub("", t, count=1).strip()
+        starts_item = bool(re.match(r"^\d+\.\s+\S", t)) if numbered else not (items and t[:1].islower())   # plain list: a lowercase line continues the previous item
+        if starts_item:
             items.append((p, [t]))
         elif items:
             items[-1][1].append(t)
     out = []
     for page, parts in items:
-        text = _LEAD.sub("", _join(parts), count=1).strip()
-        title, _, rest = text.partition(". ")
+        if numbered:
+            text = _LEAD.sub("", _join(parts), count=1).strip()
+            title, _, rest = text.partition(". ")
+        else:
+            title, rest = _join(parts).strip(), heading_text
         out.append({"indication_name": title.strip().rstrip("."), "reason": "unproven",
-                    "source": {"page": page, "section": heading_text.title() if heading_text.isupper() else heading_text, "policy": None},
-                    "notes": rest.strip()[:400]})
+                    "source": {"page": page, "section": section, "policy": None}, "notes": rest.strip()[:400]})
     return out
 
 
@@ -239,12 +267,17 @@ def read(pdf_path: str, payer_id: str) -> Document:
         starts.append((i, d["indication_name"]))
         pos = i + 1
     used: set[str] = set()
+    kw = (template.get("phase_detection") or {}).get("keywords") or {}
+    labels = frozenset(norm(w) for ws in kw.values() for w in (ws if isinstance(ws, list) else [ws]))
+    keep = template.get("section_map", {}).get("keep", {})
+    tail = {_heading_key(h) for name, hs in keep.items() if any(w in name for w in ("history", "revision")) for h in hs}
     for n, (i, name) in enumerate(starts):
         end = starts[n + 1][0] if n + 1 < len(starts) else len(region)
-        sl = drop_boilerplate_note(region[i:end], template)
+        cut = next((j for j in range(i + 1, end) if _heading_key(region[j][1]) in tail), end)   # the policy's own history table is not criteria
+        sl = drop_boilerplate_note(region[i:cut], template)
         iid, k = slugify(name), 2
         while iid in used:
             iid, k = f"{slugify(name)}_{k}", k + 1
         used.add(iid)
-        doc.indications.append(Indication(iid, name, sl, split_items(sl)))
+        doc.indications.append(Indication(iid, name, sl, split_items(sl, labels)))
     return doc

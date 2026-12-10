@@ -393,3 +393,122 @@ def test_same_sentence_in_the_initial_and_the_reauthorization_set_is_not_a_dupli
     again = copy.deepcopy(first); again["criterion_id"] += "_2"
     after["criteria_sets"][0]["root"]["children"].append(again)    # a real duplicate inside ONE set is still blocked
     assert any("duplicate" in p for p in fixer.check_fix(before, after))
+
+
+def _plain_doc(pdf, payer):
+    lines = reader.read_lines(str(ROOT / "drug-payer_policies" / pdf))
+    template = reader.pick_template(reader.load_profile(payer), "\n".join(t for _, t in lines), [])
+    return reader.Document(pdf, "", payer, template, lines, lines)
+
+
+def test_not_covered_lists_numbered_cigna_and_plain_uhc_and_nothing_for_payers_without_one():
+    cigna = reader.not_covered_items(_plain_doc("Cigna/xolair_cigna.pdf", "cigna"))
+    assert [e["indication_name"][:20] for e in cigna] == ["Atopic Dermatitis", "Concurrent use of an", "Eosinophilic Gastroe", "Latex Allergy in Hea"]
+    assert all(e["reason"] == "unproven" and e["source"]["page"] and e["source"]["section"] == "Conditions Not Covered" for e in cigna)
+    uhc = reader.not_covered_items(_plain_doc("UHC/orencia_uhc.pdf", "uhc"))
+    assert [e["indication_name"] for e in uhc] == ["Multiple sclerosis", "Systemic lupus erythematosus", "Uveitis associated with Behçet’s disease"]
+    assert reader.not_covered_items(_plain_doc("UHC/cimzia_uhc.pdf", "uhc")) == []                       # this UHC policy has no such list
+    assert reader.not_covered_items(_plain_doc("Humana/orencia_humana.pdf", "humana")) == []             # Humana's exclusions are criteria, not a list
+
+
+def test_an_indication_whose_extraction_crashes_stays_in_the_record_as_an_empty_error():
+    def backend(system, user, stage):
+        if stage.startswith("extract"):
+            raise RuntimeError("model unavailable")
+        return fake(system, user, stage)
+    llm.set_backend(backend)
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+    ind = next(i for i in d.record["indications"] if i["indication_id"] == "psoriatic_arthritis")
+    assert ind["criteria_sets"] == []
+    assert any(f.kind == "empty_indication" and f.severity == "error" for f in d.findings["psoriatic_arthritis"])
+    assert any("empty_indication" in x for x in d.record["review"]["auto_flags"])
+    assert any("FAILED" in line for line in d.log)
+
+
+def test_a_fix_may_add_a_missing_phase_but_not_remove_a_set_or_add_a_second_one_for_the_same_phase():
+    initial = {"tier": "medically_necessary", "therapy_phase": "initial", "root": copy.deepcopy(DRAFT["criteria_sets"][0]["root"])}
+    renewal = {"tier": "medically_necessary", "therapy_phase": "continuation", "root": copy.deepcopy(DRAFT["criteria_sets"][0]["root"])}
+    one = {"indication_name": "X", "criteria_sets": [initial]}
+    both = {"indication_name": "X", "criteria_sets": [initial, renewal]}
+    twice_initial = {"indication_name": "X", "criteria_sets": [initial, copy.deepcopy(initial)]}
+    def sets_problem(b, a):
+        return [p for p in fixer.check_fix(b, a) if "number of criteria sets" in p]
+    assert not sets_problem(one, both)                 # the missing Reauthorization set may be added
+    assert sets_problem(both, one)                     # a set may not be removed
+    assert sets_problem(one, twice_initial)            # a second 'initial' set is not a missing phase
+    assert sets_problem(both, {"indication_name": "X", "criteria_sets": [initial, renewal, copy.deepcopy(renewal)]})
+
+
+def test_split_items_keeps_list_numbers_labels_and_abbreviations_out_of_the_wrong_item():
+    lines = [(1, "1."), (1, "Age is consistent with the FDA approved indication (12 years of age and older)"), (1, "2."),
+             (1, "Not used with other immunomodulators (e.g."), (1, "Nucala, Xolair, Dupixent)"), (1, "3."), (1, "Dose does not exceed the maximum"),
+             (1, "Reauthorization"), (1, "3."), (1, "Patient is responding to therapy"), (1, "Covered Doses:"), (1, "210 mg once every 4 weeks")]
+    texts = [i.text for i in reader.split_items(lines, frozenset({"reauthorization"}))]
+    assert texts == ["Age is consistent with the FDA approved indication (12 years of age and older)",
+                     "Not used with other immunomodulators (e.g. Nucala, Xolair, Dupixent)", "Dose does not exceed the maximum",
+                     "Reauthorization", "Patient is responding to therapy", "Covered Doses:", "210 mg once every 4 weeks"]
+
+
+def test_tezspire_blue_shield_items_are_clean_and_the_history_table_is_not_part_of_the_last_indication():
+    def backend(system, user, stage):
+        return {"indications": [{"indication_name": n, "heading_quote": n} for n in ("Severe Asthma", "Chronic Rhinosinusitis with Nasal Polyposis (CRSwNP)")]}, 100, 50
+    llm.set_backend(backend)
+    doc = reader.read(str(ROOT / "drug-payer_policies" / "Blue-Shield" / "tezspire_blueshield.pdf"), "blue_shield")
+    items = [i.text for ind in doc.indications for i in ind.items]
+    assert len(doc.indications) == 2 and not any(t.rstrip().endswith((" 2.", " 3.", " 4.", " b.", " c.")) for t in items)
+    assert not any(t.rstrip(". ").endswith(("Reauthorization", "Covered Doses", "Coverage Period")) and len(t.split()) > 3 for t in items)
+    assert any(t.endswith("(e.g. Nucala, Xolair, Dupixent)") for t in items)
+    assert not any("Date of Last Annual Review" in t for t in items)
+
+
+def test_envelope_takes_line_of_business_effective_date_and_hcpcs_code_from_the_pdf_and_profile():
+    path = ROOT / "drug-payer_policies" / "Blue-Shield" / "tezspire_blueshield.pdf"
+    doc = _plain_doc("Blue-Shield/tezspire_blueshield.pdf", "blue_shield")
+    doc.raw_text = "\n".join(t for _, t in reader.read_lines(str(path), strip_repeated=False))
+    llm.set_backend(lambda system, user, stage: ({"drug_name": "Tezspire", "generic_name": "tezepelumab-ekko", "route": "subcutaneous", "benefit_type": "medical",
+                                                  "hcpcs_codes": ["J2356:Injection, tezepelumab-ekko, 1 mg"], "routing_notes": "x"}, 100, 50))
+    rec = coordinator.build_envelope(doc, "Tezspire")
+    assert rec["policy_source"]["line_of_business"] == "commercial" and rec["record_id"].endswith("__blue_shield__commercial")
+    assert rec["policy_source"]["effective_date"] == "2026-03-01"
+    assert rec["service"]["hcpcs_codes"][0]["code"] == "J2356" and rec["service"]["hcpcs_codes"][0]["description"].startswith("Injection")
+
+
+def test_one_required_agent_is_not_an_ambiguous_list():
+    doc = reader.read(PDF, "humana")
+    ind = doc.indications[0]
+    raw = {"indication_id": ind.indication_id, "indication_name": ind.name, "criteria_sets": [{"therapy_phase": "initial", "root": {
+        "node_type": "group", "operator": "ALL", "children": [crit("x.one", "Inadequate response to an intranasal glucocorticoid", "intranasal", params={"required_agents": ["intranasal glucocorticoid"]}),
+                                                               crit("x.two", "Trial of two drugs", "two", params={"required_agents": ["a", "b"]})]}}]}
+    flagged = {f.criterion_id for f in verifier.check_indication(raw, ind, doc) if f.kind == "ambiguous_list"}
+    assert flagged == {"x.two"}
+
+
+def test_compare_lists_what_changed_between_two_versions_of_a_record():
+    old = {"indications": [{"indication_id": "a", "indication_name": "A", "criteria_sets": [{"therapy_phase": "initial", "root": {"node_type": "group", "operator": "ALL", "children": [
+        crit("a.one", "First sentence here", "q", params={"x": 1})]}}]}], "exclusions": [], "review": {"staff_rules": "", "indication_status": {"a": "draft"}}}
+    new = copy.deepcopy(old)
+    new["indications"][0]["criteria_sets"][0]["root"]["children"][0]["parameters"] = {"x": 2}
+    new["indications"].append({"indication_id": "b", "indication_name": "B", "criteria_sets": []})
+    new["exclusions"] = [{"indication_name": "Asthma"}]
+    new["review"]["staff_rules"] = "a rule"
+    new["review"]["indication_status"]["a"] = "verified"
+    lines = coordinator.compare(old, new)
+    assert "a: PARAMS  a.one: parameters changed" in lines and "b: new indication" in lines
+    assert "exclusions: 0 -> 1 item(s)" in lines and "your rules: changed" in lines and "a: status draft -> verified" in lines
+    assert coordinator.compare(new, new) == []
+
+
+def test_the_page_shows_the_compare_section_once_there_are_two_versions(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    monkeypatch.setattr(store, "RUNS", tmp_path)
+    llm.set_backend(fake)
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+    store.save(d.record, "first draft from the PDF")
+    d.record["review"]["staff_rules"] = "a rule"
+    store.save(d.record, "rules for the fixer changed")
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
+    at.session_state["draft"] = d
+    at.run()
+    assert not at.exception
+    assert any("Compare versions" in h.value for h in at.sidebar.header)
+    assert any("your rules: changed" in c.value for c in at.sidebar.code)

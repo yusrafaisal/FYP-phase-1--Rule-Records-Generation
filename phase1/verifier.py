@@ -164,7 +164,7 @@ def check_indication(raw: dict, ind: Indication, doc: Document, drug_terms: tupl
                                            f"remove {agent} from the {bname} branch"))
     for c in crits:
         params = c.get("parameters", {}) or {}
-        if c.get("criterion_type") == "step_therapy" and "required_agents" in params and not any(k in params for k in ("required_agents_any_of", "required_regimens", "agents_any_of")):
+        if c.get("criterion_type") == "step_therapy" and len(params.get("required_agents") or []) > 1 and not any(k in params for k in ("required_agents_any_of", "required_regimens", "agents_any_of")):
             out.append(Finding("ambiguous_list", "warning", iid, c.get("criterion_id"), "parameter 'required_agents' does not say whether ONE or ALL agents are needed",
                                "use required_agents_any_of for 'one of the following', required_regimens for combinations"))
         if params.get("same_indication_scope") is True and "same" not in ind_norm.split():
@@ -195,6 +195,8 @@ def check_indication(raw: dict, ind: Indication, doc: Document, drug_terms: tupl
         if len(words) < MIN_ITEM_WORDS or _BOILERPLATE.search(it.text) or "does the member meet" in it.text.lower() or (boiler and norm(it.text)[:60] in boiler):
             continue
         if re.match(r"\s*Page \d+ of \d+", it.text):   # the running page header line, not policy text
+            continue
+        if "meets medical necessity if all the following" in it.text.lower() and len(words) < 20:   # a section heading ("<Indication> Meets medical necessity ..."); 20 is my choice
             continue
         if not_covered and (any(t and t in norm(it.text) for t in not_covered) or "not medically necessary for any other use" in norm(it.text)):
             continue

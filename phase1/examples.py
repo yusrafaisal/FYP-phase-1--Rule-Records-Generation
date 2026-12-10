@@ -3,7 +3,7 @@
 Why this exists: when a person hands a model one corrected rule record plus a new policy PDF, the model copies the
 record's conventions (how an ANY group is built, which parameter keys a step-therapy or dosing criterion carries,
 that every stated requirement is critical, that nothing is invented). This module does the same thing for the
-pipeline: it reads every record in rule_records/sample_rule_records/, picks the one or two indications whose
+pipeline: it reads every record in samples_rr/, picks the one or two indications whose
 wording is closest to the policy text being extracted, converts them into the exact JSON shape the extraction
 prompt asks for, and puts them in the prompt.
 
