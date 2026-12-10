@@ -1,0 +1,848 @@
+diff --git a/phase1/coordinator.py b/phase1/coordinator.py
+index c98cfcb..68a788c 100644
+--- a/phase1/coordinator.py
++++ b/phase1/coordinator.py
+@@ -4,6 +4,7 @@ reader -> extractor (all indications in parallel) -> verifier -> code fixes -> f
+ from __future__ import annotations
+ 
+ import re
++from pathlib import Path
+ from concurrent.futures import ThreadPoolExecutor
+ from dataclasses import dataclass, field
+ from datetime import date
+@@ -60,7 +61,7 @@ def build_envelope(doc: reader.Document, drug: str) -> dict:
+         "$schema": "rule_record_v2", "record_id": rec_id, "status": "draft",
+         "policy_source": {"policy_number": _first(r"Policy (?:Number|No\.?)[:\s]+([A-Z0-9.\-]+)", full) or "UNKNOWN",
+                           "effective_date": _date(_first(r"Effective Date:\s*([A-Za-z0-9 ,/]+?)(?:\n|$)", full)),
+-                          "retrieved_date": date.today().isoformat(), "document_sha256": doc.sha256, "pdf_path": doc.pdf_path,
++                          "retrieved_date": date.today().isoformat(), "document_sha256": doc.sha256, "pdf_path": Path(doc.pdf_path).name,
+                           "payer_name": doc.payer_id, "line_of_business": lob, "predecessor_policy_number": None, "related_policies": []},
+         "service": {"drug_name": info.get("drug_name") or drug, "generic_name": info.get("generic_name") or "", "manufacturer": info.get("manufacturer"),
+                     "route": info.get("route") or "other", "hcpcs_codes": [{"code": c, "description": "", "source": {"page": None, "section": None, "policy": None}} for c in info.get("hcpcs_codes") or []],
+diff --git a/phase1/verifier.py b/phase1/verifier.py
+index 7e088b0..54faa9a 100644
+--- a/phase1/verifier.py
++++ b/phase1/verifier.py
+@@ -14,6 +14,7 @@ from phase1.reader import Document, Indication, norm
+ SAME_WORDING = 0.97      # at or above: the description is the PDF's text
+ FIX_WORDING = 0.70       # between this and SAME_WORDING (and similar length): small changes -> code restores the PDF wording
+ PARAPHRASE = 0.60        # between this and FIX_WORDING: a paraphrase (warning); below: not found in the PDF (error)
++WAIVER_COVERAGE = 0.5   # share of the waiver sentence's words a criterion must contain to count as that waiver
+ MIN_ITEM_WORDS = 8       # shorter PDF lines (headings, labels) are not treated as requirements
+ NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+                 "twelve": 12}
+@@ -107,6 +108,12 @@ def check_indication(raw: dict, ind: Indication, doc: Document) -> list[Finding]
+             else:
+                 out.append(Finding("no_source_match", "error", iid, cid, f"no PDF text matches this description (best {r:.2f}); invented or merged",
+                                    f"closest PDF text: {best.text[:160]}" if best else ""))
++        if best and re.search(r"\bi\.e\b", best.text.lower()) and re.search(r"\be\.g\b", desc.lower()) and not re.search(r"\be\.g\b", best.text.lower()):
++            out.append(Finding("ie_became_eg", "error", iid, cid, "the PDF says 'i.e.' (closed list) but the description says 'e.g.' (open list)",
++                               "restore 'i.e.' and mark the list exhaustive"))
++        if c.get("criterion_type") == "other" and desc.startswith("*"):
++            out.append(Finding("footnote_as_criterion", "warning", iid, cid, "a footnote was made into its own criterion",
++                               "attach it to the criterion it qualifies as a parameter (e.g. applies_to_benefit)"))
+         # 3. numbers that are not in the PDF
+         for key, val in _numbers(c.get("parameters", {})):
+             s = str(int(val)) if float(val) == int(val) else str(val)
+@@ -121,7 +128,7 @@ def check_indication(raw: dict, ind: Indication, doc: Document) -> list[Finding]
+         params = c.get("parameters", {}) or {}
+         if ((re.search(r"\bi\.e\b", desc.lower()) or (best and re.search(r"\bi\.e\b", best.text.lower()) and r >= PARAPHRASE)) and "examples" in params
+                 and not any("exhaustive" in k for k in params)):
+-            out.append(Finding("closed_list", "warning", iid, cid, "the PDF says 'i.e.' (a closed list) but the criterion treats the list as examples",
++            out.append(Finding("closed_list", "error", iid, cid, "the PDF says 'i.e.' (a closed list) but the criterion treats the list as examples",
+                                "keep the list as required agents and mark it exhaustive (agent_list_is_exhaustive: true)"))
+ 
+     # 5. waiver scope (from the payer profile)
+@@ -129,7 +136,9 @@ def check_indication(raw: dict, ind: Indication, doc: Document) -> list[Finding]
+     for name, sentence in (detail.get("branch_exceptions") or {}).items():
+         key = " ".join(norm(sentence).split()[:8])
+         has_branch = any(_has_select_by(cs.get("root") or {}) for cs in raw.get("criteria_sets", []))
+-        waiver_as_criterion = any(key in norm(c.get("description", "") + " " + str(c.get("parameters", ""))) for c in crits)
++        sw = {w for w in norm(sentence.split(". ")[0]).split() if len(w) > 3}   # only the quoted policy sentence, not the profile's instructions after it
++        waiver_as_criterion = any(len(sw & set(norm(c.get("description", "") + " " + str(c.get("parameters", ""))).split())) / max(len(sw), 1) >= WAIVER_COVERAGE
++                                  for c in crits)
+         if key and key in ind_norm and not (has_branch and waiver_as_criterion):
+             out.append(Finding("waiver_scope", "error", iid, None,
+                                f"the PDF has the sentence '{sentence[:110]}...' but the tree has no Part B / Part D branch (select_by), or the sentence is only in a notes field and not a criterion in the Part B branch",
+@@ -140,7 +149,7 @@ def check_indication(raw: dict, ind: Indication, doc: Document) -> list[Finding]
+         for cs in raw.get("criteria_sets", []):
+             for node in _select_nodes(cs.get("root") or {}):
+                 for bname, b in (node.get("branches") or {}).items():
+-                    if bname.lower().endswith("d") and agent.lower() in json.dumps(b).lower():
++                    if bname.lower().endswith("d") and any(agent.lower() in json.dumps(c.get("parameters", {})).lower() for c in _walk(b)):
+                         out.append(Finding("wrong_branch", "error", iid, None, f"{agent} is for medical benefits only, but it is listed in the '{bname}' (pharmacy) branch",
+                                            f"remove {agent} from the {bname} branch"))
+     for c in crits:
+@@ -150,7 +159,7 @@ def check_indication(raw: dict, ind: Indication, doc: Document) -> list[Finding]
+                                "use required_agents_any_of for 'one of the following', required_regimens for combinations"))
+         if params.get("same_indication_scope") is True and "same" not in ind_norm.split():
+             out.append(Finding("scope_not_in_pdf", "warning", iid, c.get("criterion_id"), "same_indication_scope=true but the PDF text never says 'same'",
+-                               "set it to false unless the PDF states the scope"))
++                               "set to false (the PDF states no scope)", {"set_param": {"same_indication_scope": False}}))
+     # 6. completeness: long PDF items that no criterion covers
+     boiler = norm((doc.template.get("exclusion_section") or {}).get("boilerplate_prefix") or "")
+     crit_words = [set(norm(c.get("description", "") + " " + str(c.get("parameters", ""))).split()) for c in crits]
+@@ -190,6 +199,8 @@ def apply_code_fixes(raw: dict, findings: list[Finding]) -> int:
+                 _remove(cs.get("root") or {}, c)
+             n += 1
+             continue
++        if "set_param" in f.fix:
++            c.setdefault("parameters", {}).update(f.fix["set_param"])
+         if "set_page" in f.fix:
+             c.setdefault("source", {})["page"] = f.fix["set_page"]
+         if "set_description" in f.fix:
+diff --git a/tests/fixtures/orencia_humana_after_chat_fixes.json b/tests/fixtures/orencia_humana_after_chat_fixes.json
+new file mode 100644
+index 0000000..2127c0f
+--- /dev/null
++++ b/tests/fixtures/orencia_humana_after_chat_fixes.json
+@@ -0,0 +1,723 @@
++{
++  "$schema": "rule_record_v2",
++  "record_id": "orencia__humana__medicare",
++  "status": "draft",
++  "policy_source": {
++    "policy_number": "UNKNOWN",
++    "effective_date": "2026-01-01",
++    "retrieved_date": "2026-12-10",
++    "document_sha256": "2b63846d19551e1e1d86b208d387b71c5a64b512dcadf3a663f3b2b150fe1580",
++    "pdf_path": "C:\\Users\\User\\OneDrive\\Desktop\\FYP\\fyp-code\\fyp-phase-1-rr-generation\\runs\\uploads\\orencia_humana.pdf",
++    "payer_name": "humana",
++    "line_of_business": "medicare",
++    "predecessor_policy_number": null,
++    "related_policies": []
++  },
++  "service": {
++    "drug_name": "Orencia",
++    "generic_name": "abatacept",
++    "manufacturer": null,
++    "route": "iv_infusion",
++    "hcpcs_codes": [],
++    "admin_cpt_codes": [],
++    "products_affected": "Orencia (with maltose) intravenous solution"
++  },
++  "payer": {
++    "payer_id": "humana",
++    "payer_name": "humana"
++  },
++  "benefit_routing": {
++    "benefit_type": "pharmacy",
++    "applies_to_this_request": true,
++    "routing_notes": "This is a prior authorization policy for intravenous abatacept requests; prior authorization and step therapy requirements apply through pharmacy coverage. For Medicare Part B (medical) requests, step therapy may be waived for continuation of prior therapy within the past 365 days, and some prior-therapy requirements differ between medical and pharmacy benefits (examples noted for Simponi Aria and certain agents). The policy directs review of medical vs pharmacy benefit rules when routing requests.",
++    "site_of_care_policy_link": null,
++    "medicare_advantage_precedence": null
++  },
++  "indications": [
++    {
++      "indication_name": "Rheumatoid Arthritis (RA)",
++      "coverage_status": "addressed",
++      "icd10_codes": [],
++      "prescriber_specialties_accepted": [],
++      "criteria_sets": [
++        {
++          "tier": "medically_necessary",
++          "therapy_phase": null,
++          "auth_duration_months": null,
++          "auth_duration_unit": "plan_year",
++          "auth_duration_doses": null,
++          "root": {
++            "node_type": "group",
++            "operator": "ALL",
++            "label": "Does the member meet all of the following criteria?",
++            "children": [
++              {
++                "node_type": "criterion",
++                "criterion_id": "ra.diagnosis",
++                "criterion_type": "diagnosis",
++                "description": "The member must have a diagnosis of moderately to severely active rheumatoid arthritis",
++                "criticality": "critical",
++                "parameters": {
++                  "severity_qualifier": "moderately to severely active"
++                },
++                "source": {
++                  "page": 1,
++                  "section": "Rheumatoid Arthritis (RA)",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "ra.age_requirement",
++                "criterion_type": "age_requirement",
++                "description": "The member must be at least 18 years of age or older",
++                "criticality": "critical",
++                "parameters": {
++                  "age_years_min": 18
++                },
++                "source": {
++                  "page": 1,
++                  "section": "Rheumatoid Arthritis (RA)",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "select_by",
++                "selector_key": "benefit_part",
++                "branches": {
++                  "part_b": {
++                    "node_type": "group",
++                    "operator": "ANY",
++                    "label": "Medicare Part B: continuation within 365 days OR prior therapy requirement",
++                    "children": [
++                      {
++                        "node_type": "criterion",
++                        "criterion_id": "ra.partb.continuation_within_365_days",
++                        "criterion_type": "currently_on_drug",
++                        "description": "Request is continuation of prior therapy within the past 365 days",
++                        "criticality": "critical",
++                        "parameters": {
++                          "continuation_within_days": 365
++                        },
++                        "source": {
++                          "page": 1,
++                          "section": "Rheumatoid Arthritis (RA)",
++                          "policy": null
++                        }
++                      },
++                      {
++                        "node_type": "criterion",
++                        "criterion_id": "ra.partb.step_therapy_infliximab_or_simponi",
++                        "criterion_type": "step_therapy",
++                        "description": "The member has had prior therapy, contraindication, or intolerance with one of the following: Remicade, Inflectra, Infliximab OR Simponi Aria*",
++                        "criticality": "critical",
++                        "parameters": {
++                          "qualifying_outcomes": [
++                            "prior therapy",
++                            "contraindication",
++                            "intolerance"
++                          ],
++                          "required_agents": [
++                            "Remicade",
++                            "Inflectra",
++                            "Infliximab",
++                            "Simponi Aria"
++                          ],
++                          "examples": [
++                            "Remicade",
++                            "Inflectra",
++                            "Infliximab",
++                            "Simponi Aria"
++                          ]
++                        },
++                        "source": {
++                          "page": 1,
++                          "section": "Rheumatoid Arthritis (RA)",
++                          "policy": null
++                        }
++                      }
++                    ]
++                  },
++                  "part_d": {
++                    "node_type": "criterion",
++                    "criterion_id": "ra.partd.step_therapy_infliximab",
++                    "criterion_type": "step_therapy",
++                    "description": "The member has had prior therapy, contraindication, or intolerance with one of the following: Remicade, Inflectra, Infliximab OR Simponi Aria*",
++                    "criticality": "critical",
++                    "parameters": {
++                      "qualifying_outcomes": [
++                        "prior therapy",
++                        "contraindication",
++                        "intolerance"
++                      ],
++                      "required_agents": [
++                        "Remicade",
++                        "Inflectra",
++                        "Infliximab"
++                      ],
++                      "examples": [
++                        "Remicade",
++                        "Inflectra",
++                        "Infliximab"
++                      ]
++                    },
++                    "source": {
++                      "page": 1,
++                      "section": "Rheumatoid Arthritis (RA)",
++                      "policy": null
++                    }
++                  }
++                },
++                "notes": "Prior therapy with Simponi Aria applies to medical benefits only."
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "ra.combination_exclusion",
++                "criterion_type": "combination_exclusion",
++                "description": "Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade).",
++                "criticality": "critical",
++                "parameters": {
++                  "excluded_drugs": [
++                    "Cosentyx",
++                    "Enbrel",
++                    "adalimumab product",
++                    "Kevzara",
++                    "Remicade"
++                  ],
++                  "excluded_classes_are_examples": true,
++                  "same_indication_scope": true
++                },
++                "source": {
++                  "page": 1,
++                  "section": "Rheumatoid Arthritis (RA)",
++                  "policy": null
++                }
++              }
++            ]
++          }
++        }
++      ],
++      "indication_id": "rheumatoid_arthritis"
++    },
++    {
++      "indication_name": "Juvenile Idiopathic Arthritis",
++      "coverage_status": "addressed",
++      "icd10_codes": [],
++      "prescriber_specialties_accepted": [],
++      "criteria_sets": [
++        {
++          "tier": "medically_necessary",
++          "therapy_phase": null,
++          "auth_duration_months": null,
++          "auth_duration_unit": "plan_year",
++          "auth_duration_doses": null,
++          "root": {
++            "node_type": "group",
++            "operator": "ALL",
++            "label": "Does the member meet all of the following criteria?",
++            "children": [
++              {
++                "node_type": "criterion",
++                "criterion_id": "jia.diagnosis",
++                "criterion_type": "diagnosis",
++                "description": "The member must have a diagnosis of moderately to severely active polyarticular juvenile idiopathic arthritis.",
++                "criticality": "critical",
++                "parameters": {
++                  "severity_qualifier": "moderately to severely active",
++                  "disease_subtype": "polyarticular juvenile idiopathic arthritis"
++                },
++                "source": {
++                  "page": 1,
++                  "section": "Juvenile Idiopathic Arthritis",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "jia.age_requirement",
++                "criterion_type": "age_requirement",
++                "description": "The member must be 6 years of age or older.",
++                "criticality": "critical",
++                "parameters": {
++                  "age_years_min": 6
++                },
++                "source": {
++                  "page": 1,
++                  "section": "Juvenile Idiopathic Arthritis",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "jia.prior_two_agent_trial",
++                "criterion_type": "step_therapy",
++                "description": "Prior therapy, contraindication, or intolerance with two of the following agents: preferred adalimumab product (e.g., Humira, adalimumab-adbm, adalimumab-adaz), Enbrel, Rinvoq",
++                "criticality": "critical",
++                "parameters": {
++                  "min_agents_required": 2,
++                  "qualifying_outcomes": [
++                    "prior therapy",
++                    "contraindication",
++                    "intolerance"
++                  ],
++                  "examples": [
++                    "preferred adalimumab product",
++                    "Humira (adalimumab)",
++                    "adalimumab‐adbm",
++                    "adalimumab‐adaz",
++                    "Enbrel",
++                    "Rinvoq"
++                  ],
++                  "notes": "Prior therapy applies to pharmacy benefits only."
++                },
++                "source": {
++                  "page": 1,
++                  "section": "Juvenile Idiopathic Arthritis",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "jia.combination_exclusion",
++                "criterion_type": "combination_exclusion",
++                "description": "Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade).",
++                "criticality": "critical",
++                "parameters": {
++                  "excluded_drugs": [
++                    "Cosentyx",
++                    "Enbrel",
++                    "adalimumab product",
++                    "Kevzara",
++                    "Remicade"
++                  ],
++                  "excluded_classes_are_examples": true,
++                  "same_indication_scope": true
++                },
++                "source": {
++                  "page": 1,
++                  "section": "Juvenile Idiopathic Arthritis",
++                  "policy": null
++                }
++              }
++            ]
++          }
++        }
++      ],
++      "indication_id": "juvenile_idiopathic_arthritis"
++    },
++    {
++      "indication_name": "Psoriatic Arthritis (PSA)",
++      "coverage_status": "addressed",
++      "icd10_codes": [],
++      "prescriber_specialties_accepted": [],
++      "criteria_sets": [
++        {
++          "tier": "medically_necessary",
++          "therapy_phase": null,
++          "auth_duration_months": null,
++          "auth_duration_unit": "plan_year",
++          "auth_duration_doses": null,
++          "root": {
++            "node_type": "group",
++            "operator": "ALL",
++            "label": "Psoriatic Arthritis (PSA) criteria",
++            "children": [
++              {
++                "node_type": "criterion",
++                "criterion_id": "psa.diagnosis_active_psa",
++                "criterion_type": "diagnosis",
++                "description": "The member has a diagnosis of active psoriatic arthritis",
++                "criticality": "critical",
++                "parameters": {
++                  "severity_qualifier": "active"
++                },
++                "source": {
++                  "page": 2,
++                  "section": "Psoriatic Arthritis (PSA)",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "psa.age_18_or_older",
++                "criterion_type": "age_requirement",
++                "description": "The member is at least 18 years of age or older",
++                "criticality": "critical",
++                "parameters": {
++                  "age_years_min": 18
++                },
++                "source": {
++                  "page": 2,
++                  "section": "Psoriatic Arthritis (PSA)",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "select_by",
++                "selector_key": "benefit_part",
++                "branches": {
++                  "part_b": {
++                    "node_type": "group",
++                    "operator": "ANY",
++                    "label": "Part B: step therapy OR continuation waiver",
++                    "children": [
++                      {
++                        "node_type": "criterion",
++                        "criterion_id": "psa.part_b_step_therapy_exception",
++                        "criterion_type": "other",
++                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days.",
++                        "criticality": "critical",
++                        "parameters": {
++                          "benefit_part": "part_b",
++                          "exception_continuation_days": 365
++                        },
++                        "source": {
++                          "page": 2,
++                          "section": "Psoriatic Arthritis (PSA)",
++                          "policy": null
++                        }
++                      },
++                      {
++                        "node_type": "criterion",
++                        "criterion_id": "psa.step_therapy_prior_infliximab_or_simponi_and_ustekinumab",
++                        "criterion_type": "step_therapy",
++                        "description": "The member has had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab OR Simponi Aria*; AND Preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek).",
++                        "criticality": "critical",
++                        "parameters": {
++                          "qualifying_outcomes": [
++                            "prior therapy",
++                            "contraindication",
++                            "intolerance"
++                          ],
++                          "required_regimens": [
++                            [
++                              "Remicade",
++                              "preferred ustekinumab product"
++                            ],
++                            [
++                              "Inflectra",
++                              "preferred ustekinumab product"
++                            ],
++                            [
++                              "Infliximab",
++                              "preferred ustekinumab product"
++                            ],
++                            [
++                              "Simponi Aria",
++                              "preferred ustekinumab product"
++                            ]
++                          ],
++                          "examples": [
++                            "Remicade",
++                            "Inflectra",
++                            "Infliximab",
++                            "Simponi Aria",
++                            "Stelara",
++                            "Otulfi",
++                            "Yesintek"
++                          ]
++                        },
++                        "source": {
++                          "page": 2,
++                          "section": "Psoriatic Arthritis (PSA)",
++                          "policy": null
++                        }
++                      }
++                    ]
++                  },
++                  "part_d": {
++                    "node_type": "group",
++                    "operator": "ALL",
++                    "label": "Part D: step therapy requirements",
++                    "children": [
++                      {
++                        "node_type": "criterion",
++                        "criterion_id": "psa.step_therapy_prior_infliximab_or_simponi_and_ustekinumab_2",
++                        "criterion_type": "step_therapy",
++                        "description": "The member has had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab OR Simponi Aria*; AND Preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek).",
++                        "criticality": "critical",
++                        "parameters": {
++                          "qualifying_outcomes": [
++                            "prior therapy",
++                            "contraindication",
++                            "intolerance"
++                          ],
++                          "required_regimens": [
++                            [
++                              "Remicade",
++                              "preferred ustekinumab product"
++                            ],
++                            [
++                              "Inflectra",
++                              "preferred ustekinumab product"
++                            ],
++                            [
++                              "Infliximab",
++                              "preferred ustekinumab product"
++                            ]
++                          ],
++                          "examples": [
++                            "Remicade",
++                            "Inflectra",
++                            "Infliximab",
++                            "Stelara",
++                            "Otulfi",
++                            "Yesintek"
++                          ]
++                        },
++                        "source": {
++                          "page": 2,
++                          "section": "Psoriatic Arthritis (PSA)",
++                          "policy": null
++                        }
++                      }
++                    ]
++                  }
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "psa.simponi_aria_medical_benefits_note",
++                "criterion_type": "other",
++                "description": "*Prior therapy with Simponi Aria applies to medical benefits only.",
++                "criticality": "supporting",
++                "parameters": {
++                  "applies_to": "medical benefits only"
++                },
++                "source": {
++                  "page": 2,
++                  "section": "Psoriatic Arthritis (PSA)",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "psa.combination_exclusion_other_biologics",
++                "criterion_type": "combination_exclusion",
++                "description": "Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade).",
++                "criticality": "critical",
++                "parameters": {
++                  "excluded_drugs": [
++                    "Cosentyx",
++                    "Enbrel",
++                    "adalimumab product",
++                    "Kevzara",
++                    "Remicade"
++                  ],
++                  "excluded_classes_are_examples": true
++                },
++                "source": {
++                  "page": 2,
++                  "section": "Psoriatic Arthritis (PSA)",
++                  "policy": null
++                }
++              }
++            ]
++          }
++        }
++      ],
++      "indication_id": "psoriatic_arthritis"
++    },
++    {
++      "indication_name": "Prophylaxis of Graft vs. Host Disease",
++      "coverage_status": "addressed",
++      "icd10_codes": [],
++      "prescriber_specialties_accepted": [],
++      "criteria_sets": [
++        {
++          "tier": "medically_necessary",
++          "therapy_phase": null,
++          "auth_duration_months": null,
++          "auth_duration_unit": "plan_year",
++          "auth_duration_doses": null,
++          "root": {
++            "node_type": "group",
++            "operator": "ALL",
++            "label": "Prophylaxis of Graft vs. Host Disease criteria",
++            "children": [
++              {
++                "node_type": "criterion",
++                "criterion_id": "gvhd.prophylaxis.using_orencia",
++                "criterion_type": "diagnosis",
++                "description": "Using Orencia for prophylaxis of acute graft versus host disease",
++                "criticality": "critical",
++                "parameters": {
++                  "drug": "Orencia",
++                  "indication": "prophylaxis of acute graft versus host disease"
++                },
++                "source": {
++                  "page": 2,
++                  "section": "Prophylaxis of Graft vs. Host Disease",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "gvhd.prophylaxis.hstct_donor",
++                "criterion_type": "procedure_requirement",
++                "description": "Is undergoing hematopoietic stem cell transplantation from a matched or 1 allele‐mismatched unrelated donor",
++                "criticality": "critical",
++                "parameters": {
++                  "procedure": "hematopoietic stem cell transplantation",
++                  "donor_type": "matched or 1 allele‐mismatched unrelated donor"
++                },
++                "source": {
++                  "page": 2,
++                  "section": "Prophylaxis of Graft vs. Host Disease",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "gvhd.prophylaxis.required_concomitant_therapy",
++                "criterion_type": "required_concomitant_therapy",
++                "description": "Using Orencia in combination with a calcineurin inhibitor (e.g. cyclosporine, tacrolimus) and methotrexate",
++                "criticality": "critical",
++                "parameters": {
++                  "required_regimens": [
++                    [
++                      "Orencia",
++                      "calcineurin inhibitor",
++                      "methotrexate"
++                    ]
++                  ],
++                  "examples": [
++                    "cyclosporine",
++                    "tacrolimus"
++                  ]
++                },
++                "source": {
++                  "page": 2,
++                  "section": "Prophylaxis of Graft vs. Host Disease",
++                  "policy": null
++                }
++              },
++              {
++                "node_type": "criterion",
++                "criterion_id": "gvhd.prophylaxis.combination_exclusion",
++                "criterion_type": "combination_exclusion",
++                "description": "Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade).",
++                "criticality": "critical",
++                "parameters": {
++                  "excluded_drugs": [
++                    "Cosentyx",
++                    "Enbrel",
++                    "adalimumab product",
++                    "Kevzara",
++                    "Remicade"
++                  ],
++                  "excluded_classes_are_examples": true,
++                  "same_indication_scope": true
++                },
++                "source": {
++                  "page": 2,
++                  "section": "Prophylaxis of Graft vs. Host Disease",
++                  "policy": null
++                }
++              }
++            ]
++          }
++        }
++      ],
++      "indication_id": "prophylaxis_of_graft_vs_host_disease"
++    }
++  ],
++  "exclusions": [
++    {
++      "indication_name": "Experimental/Investigational use (as printed under every indication's exclusions)",
++      "reason": "unproven",
++      "source": {
++        "page": 1,
++        "section": "Exclusions NOTE",
++        "policy": null
++      },
++      "notes": "NOTE: Experimental/Investigational Use – Indications not supported by CMS recognized compendia or acceptable peer reviewed literature."
++    }
++  ],
++  "review": {
++    "reviewer": null,
++    "review_date": null,
++    "confidence": null,
++    "golden_cases_added": 0,
++    "notes": [
++      "Generated by phase1 (draft agent). routing_notes and drug fields are model-written: check them. NOT human-reviewed."
++    ],
++    "auto_flags": [
++      "[ERROR  ] waiver_scope       rheumatoid_arthritis: the PDF has the sentence 'For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of pri...' but the tree has no Part B / Part D branch (select_by), or the sentence is only in a notes field and not a criterion in the Part B branch  -> wrap ALL step-therapy criteria of that requirement in a select_by node: Part B branch = (requirements OR the continuation waiver), Part D branch = the requirements",
++      "[ERROR  ] wrong_branch       rheumatoid_arthritis: Simponi Aria is for medical benefits only, but it is listed in the 'part_d' (pharmacy) branch  -> remove Simponi Aria from the part_d branch",
++      "[WARNING] ambiguous_list     rheumatoid_arthritis.ra.partb.step_therapy_infliximab_or_simponi: parameter 'required_agents' does not say whether ONE or ALL agents are needed  -> use required_agents_any_of for 'one of the following', required_regimens for combinations",
++      "[WARNING] ambiguous_list     rheumatoid_arthritis.ra.partd.step_therapy_infliximab: parameter 'required_agents' does not say whether ONE or ALL agents are needed  -> use required_agents_any_of for 'one of the following', required_regimens for combinations",
++      "[WARNING] scope_not_in_pdf   rheumatoid_arthritis.ra.combination_exclusion: same_indication_scope=true but the PDF text never says 'same'  -> set it to false unless the PDF states the scope",
++      "[WARNING] paraphrased        juvenile_idiopathic_arthritis.jia.prior_two_agent_trial: description is a paraphrase, not PDF text (similarity 0.64)  -> PDF says: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab‐adbm, adalimumab‐adaz] Enbrel Rinvoq",
++      "[WARNING] closed_list        juvenile_idiopathic_arthritis.jia.prior_two_agent_trial: the PDF says 'i.e.' (a closed list) but the criterion treats the list as examples  -> keep the list as required agents and mark it exhaustive (agent_list_is_exhaustive: true)",
++      "[WARNING] scope_not_in_pdf   juvenile_idiopathic_arthritis.jia.combination_exclusion: same_indication_scope=true but the PDF text never says 'same'  -> set it to false unless the PDF states the scope",
++      "[WARNING] closed_list        psoriatic_arthritis.psa.step_therapy_prior_infliximab_or_simponi_and_ustekinumab: the PDF says 'i.e.' (a closed list) but the criterion treats the list as examples  -> keep the list as required agents and mark it exhaustive (agent_list_is_exhaustive: true)",
++      "[WARNING] closed_list        psoriatic_arthritis.psa.step_therapy_prior_infliximab_or_simponi_and_ustekinumab_2: the PDF says 'i.e.' (a closed list) but the criterion treats the list as examples  -> keep the list as required agents and mark it exhaustive (agent_list_is_exhaustive: true)",
++      "[ERROR  ] wrong_branch       psoriatic_arthritis: Simponi Aria is for medical benefits only, but it is listed in the 'part_d' (pharmacy) branch  -> remove Simponi Aria from the part_d branch",
++      "[WARNING] scope_not_in_pdf   prophylaxis_of_graft_vs_host_disease.gvhd.prophylaxis.combination_exclusion: same_indication_scope=true but the PDF text never says 'same'  -> set it to false unless the PDF states the scope"
++    ],
++    "indication_status": {
++      "rheumatoid_arthritis": "verified",
++      "juvenile_idiopathic_arthritis": "verified",
++      "psoriatic_arthritis": "verified",
++      "prophylaxis_of_graft_vs_host_disease": "verified"
++    },
++    "history": [
++      {
++        "version": 2,
++        "at": "2026-12-10T11:46:13",
++        "note": "first draft from the PDF"
++      },
++      {
++        "version": 3,
++        "at": "2026-12-10T11:58:35",
++        "note": "rheumatoid_arthritis: staff feedback applied: you compare this json recorn with pdf and see whats wrong and whats missing tell me"
++      },
++      {
++        "version": 4,
++        "at": "2026-12-10T12:01:09",
++        "note": "rheumatoid_arthritis: staff feedback applied: see if any other issues"
++      },
++      {
++        "version": 5,
++        "at": "2026-12-10T12:01:15",
++        "note": "rheumatoid_arthritis marked verified by the reviewer with 2 open error(s) accepted: [ERROR  ] waiver_scope       rheumatoid_arthritis: the PDF has the sentence 'For Medicare  | [ERROR  ] wrong_branch       rheumatoid_arthritis: Simponi Aria is for medical benefits on"
++      },
++      {
++        "version": 6,
++        "at": "2026-12-10T12:02:17",
++        "note": "juvenile_idiopathic_arthritis: staff feedback applied: check issues"
++      },
++      {
++        "version": 7,
++        "at": "2026-12-10T12:03:30",
++        "note": "juvenile_idiopathic_arthritis: staff feedback applied: what to change in juvenile_idiopathic_arthritis  "
++      },
++      {
++        "version": 8,
++        "at": "2026-12-10T12:03:35",
++        "note": "juvenile_idiopathic_arthritis marked verified"
++      },
++      {
++        "version": 9,
++        "at": "2026-12-10T12:04:53",
++        "note": "psoriatic_arthritis: staff feedback applied: fix issues in  psoriatic_arthritis  "
++      },
++      {
++        "version": 10,
++        "at": "2026-12-10T12:05:06",
++        "note": "psoriatic_arthritis marked verified by the reviewer with 1 open error(s) accepted: [ERROR  ] wrong_branch       psoriatic_arthritis: Simponi Aria is for medical benefits onl"
++      },
++      {
++        "version": 11,
++        "at": "2026-12-10T12:05:54",
++        "note": "prophylaxis_of_graft_vs_host_disease: staff feedback applied: fix issues in prophylaxis_of_graft_vs_host_disease  [draft]"
++      },
++      {
++        "version": 12,
++        "at": "2026-12-10T12:06:05",
++        "note": "prophylaxis_of_graft_vs_host_disease marked verified"
++      }
++    ]
++  }
++}
+\ No newline at end of file
+diff --git a/tests/test_agents.py b/tests/test_agents.py
+index 6ed66f4..3938cfa 100644
+--- a/tests/test_agents.py
++++ b/tests/test_agents.py
+@@ -166,3 +166,20 @@ def test_loop_stops_when_a_fix_makes_no_progress():
+ def test_recheck_reruns_the_verifier():
+     d = coordinator.draft(PDF, "humana", "Orencia")
+     assert coordinator.recheck(d, "psoriatic_arthritis") is d.findings["psoriatic_arthritis"]
++
++
++AFTER_CHAT = json.loads((ROOT / "tests" / "fixtures" / "orencia_humana_after_chat_fixes.json").read_text(encoding="utf-8"))
++
++
++def test_verifier_on_the_record_after_staff_fixes():
++    """Real record after 12 versions. The two 'errors' the reviewer accepted were false alarms of the checker; the i.e./e.g. swap in JIA was real."""
++    llm.set_backend(lambda s, u, st: ({"indications": [{"indication_name": i["indication_name"], "heading_quote": i["indication_name"]} for i in AFTER_CHAT["indications"]]}, 1, 1))
++    doc = reader.read(PDF, "humana")
++    got = {ind.indication_id: {f.kind for f in verifier.check_indication(raw, ind, doc)} for ind, raw in zip(doc.indications, AFTER_CHAT["indications"])}
++    assert "waiver_scope" not in got["rheumatoid_arthritis"] and "wrong_branch" not in got["rheumatoid_arthritis"]
++    assert "wrong_branch" not in got["psoriatic_arthritis"] and "footnote_as_criterion" in got["psoriatic_arthritis"]
++    assert "ie_became_eg" in got["juvenile_idiopathic_arthritis"] and "closed_list" in got["juvenile_idiopathic_arthritis"]
++    raw = copy.deepcopy(AFTER_CHAT["indications"][0])
++    ind = doc.indications[0]
++    verifier.apply_code_fixes(raw, verifier.check_indication(raw, ind, doc))
++    assert all(c["parameters"].get("same_indication_scope") is not True for c in fixer._criteria(raw).values())
