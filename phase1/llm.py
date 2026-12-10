@@ -59,7 +59,7 @@ def _client():
     except ImportError:
         pass
     from openai import OpenAI
-    return OpenAI(timeout=240)
+    return OpenAI(timeout=120)
 
 
 def _real_call(system: str, user: str, stage: str, max_tokens: int, effort: str):
@@ -67,12 +67,12 @@ def _real_call(system: str, user: str, stage: str, max_tokens: int, effort: str)
                   response_format={"type": "json_object"}, max_completion_tokens=max_tokens)
     if MODEL.startswith(("gpt-5", "o3", "o4")):
         kwargs["reasoning_effort"] = effort
-    for attempt in range(4):
+    for attempt in range(2):
         try:
             r = _client().chat.completions.create(**kwargs)
             break
         except Exception as e:  # connection / rate-limit errors: wait and retry, then give up loudly
-            if attempt == 3:
+            if attempt == 1:
                 raise
             time.sleep(5 * (attempt + 1))
     choice = r.choices[0]

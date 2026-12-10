@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 
 from phase1.extractor import _walk
+from phase1 import reader
 from phase1.reader import Document, Indication, norm
 
 # Cut-offs below are MY choices (not from a policy file); change them here if reports are too noisy or too quiet.
@@ -72,13 +73,19 @@ def _select_nodes(node):
         yield from _select_nodes(b)
 
 
-def check_indication(raw: dict, ind: Indication, doc: Document) -> list[Finding]:
+def check_indication(raw: dict, ind: Indication, doc: Document, drug_terms: tuple = ()) -> list[Finding]:
     iid, out = ind.indication_id, []
     ind_norm = " " + norm(ind.text) + " "
     pdf_text = "\n".join(t for _, t in doc.lines)
     pdf_numbers = set(re.findall(r"\d+(?:\.\d+)?", pdf_text))
     pdf_words = set(norm(pdf_text).split())
     crits = [c for cs in raw.get("criteria_sets", []) for c in _walk(cs.get("root") or {})]
+    if not crits and ind.items:
+        out.append(Finding("empty_indication", "error", iid, None, "this indication has no criteria at all, although its PDF section has text",
+                           "draft it again, or ask the fixer to extract it"))
+    elif crits and all(c.get("criterion_type") == "diagnosis" for c in crits) and len(ind.items) > 2:   # "> 2" is my choice
+        out.append(Finding("only_diagnosis", "warning", iid, None, "the only criterion is the diagnosis, but the PDF section has more text",
+                           "check that the real requirements were extracted"))
 
     for c in crits:
         cid, desc = c.get("criterion_id"), c.get("description", "")
@@ -163,6 +170,17 @@ def check_indication(raw: dict, ind: Indication, doc: Document) -> list[Finding]
         if params.get("same_indication_scope") is True and "same" not in ind_norm.split():
             out.append(Finding("scope_not_in_pdf", "warning", iid, c.get("criterion_id"), "same_indication_scope=true but the PDF text never says 'same'",
                                "set to false (the PDF states no scope)", {"set_param": {"same_indication_scope": False}}))
+    # 5b2. the requested drug itself listed as something the member must have used or take along with it
+    for c in crits:
+        params = c.get("parameters", {}) or {}
+        names = []
+        for key in ("required_agents_any_of", "required_agents", "required_regimens", "agents_any_of"):
+            for x in params.get(key) or []:
+                names += [str(y) for y in x] if isinstance(x, list) else [str(x)]
+        hit = next((n for n in names if any(re.search(rf"\b{re.escape(t)}\b", n.lower()) for t in drug_terms if t)), None)
+        if hit and c.get("criterion_type") in ("step_therapy", "required_concomitant_therapy"):
+            out.append(Finding("drug_in_own_regimen", "warning", iid, c.get("criterion_id"), f"the requested drug itself ('{hit}') is listed among the required agents/regimen",
+                               "remove it: list only the other drugs the PDF requires"))
     # 5c. the same criteria written twice as two criteria sets (e.g. a made-up 'renewal' copy)
     sets = [tuple(sorted(norm(c.get("description", "")) for c in _walk(cs.get("root") or {}))) for cs in raw.get("criteria_sets", [])]
     if len(sets) > len(set(sets)):
@@ -171,9 +189,14 @@ def check_indication(raw: dict, ind: Indication, doc: Document) -> list[Finding]
     # 6. completeness: long PDF items that no criterion covers
     boiler = norm((doc.template.get("exclusion_section") or {}).get("boilerplate_prefix") or "")
     crit_words = [set(norm(c.get("description", "") + " " + str(c.get("parameters", ""))).split()) for c in crits]
+    not_covered = [norm(e["indication_name"])[:40] for e in reader.not_covered_items(doc)]   # already recorded as record-level exclusions
     for it in ind.items:
         words = set(norm(it.text).split())
         if len(words) < MIN_ITEM_WORDS or _BOILERPLATE.search(it.text) or "does the member meet" in it.text.lower() or (boiler and norm(it.text)[:60] in boiler):
+            continue
+        if re.match(r"\s*Page \d+ of \d+", it.text):   # the running page header line, not policy text
+            continue
+        if not_covered and (any(t and t in norm(it.text) for t in not_covered) or "not medically necessary for any other use" in norm(it.text)):
             continue
         cover = max((len(words & cw) / len(words) for cw in crit_words), default=0.0)
         if cover < 0.5:
@@ -218,4 +241,4 @@ def apply_code_fixes(raw: dict, findings: list[Finding]) -> int:
 
 
 def feedback_from(findings: list[Finding]) -> str:
-    return "\n".join(f"- {f.kind} ({f.criterion_id or 'whole indication'}): {f.message}. {f.suggestion}".strip() for f in findings)
+    return "\n".join(f"- {f.kind} ({f.criterion_id or 'whole indication'}): {f.message[:350]}. {f.suggestion[:300]}".strip() for f in findings)

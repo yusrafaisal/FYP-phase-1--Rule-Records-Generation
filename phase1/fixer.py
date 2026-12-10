@@ -23,6 +23,21 @@ YOU ARE NOW CORRECTING AN EXISTING DRAFT of this indication (given below as JSON
   source text does not support, leave the draft unchanged and say why in "fixer_note"."""
 
 
+FAST_SYSTEM = """You correct an existing rule-record draft for ONE indication. You get the policy SOURCE TEXT, the draft's criteria
+(criterion_id, criterion_type, description, parameters) and FEEDBACK. Return ONLY this JSON:
+{"changes": [{"criterion_id": "<an existing id>", "parameters": {<the COMPLETE new parameters object>}, "description": "<only if it must change: exact source words>"}],
+ "remove": ["<existing criterion_id>"],
+ "needs_structure_change": true or false,
+ "fixer_note": "<one sentence>"}
+Rules:
+- Change ONLY what the feedback asks for. Do not list criteria that stay as they are.
+- "parameters" replaces the old parameters completely, so copy every key you keep. Keep the parameter names already used in the draft.
+- Never invent a drug, number or requirement that is not in the source text.
+- Descriptions are word-for-word source text; change one only to restore the exact source wording.
+- If the feedback needs a criterion ADDED, MOVED to another branch or group, or the AND/OR layout changed, return
+  {"changes": [], "remove": [], "needs_structure_change": true, "fixer_note": "..."}."""
+
+
 @dataclass
 class Proposal:
     before: dict
@@ -80,25 +95,82 @@ def check_fix(before: dict, after: dict) -> list[str]:
     a = {norm(str(c.get("description"))) for c in _criteria(after).values()}
     if b and len(b & a) / len(b) < MIN_PRESERVED:
         problems.append(f"only {len(b & a)} of {len(b)} old criteria survive; the fix rewrote too much")
-    if len(before.get("criteria_sets", [])) != len(after.get("criteria_sets", [])):
+    if before.get("criteria_sets") and len(before.get("criteria_sets", [])) != len(after.get("criteria_sets", [])):   # an EMPTY indication may gain its first sets
         problems.append(f"the number of criteria sets changed ({len(before.get('criteria_sets', []))} -> {len(after.get('criteria_sets', []))}); a fix must not add or remove a whole set")
     def dups(raw):
-        ds = [norm(str(c.get("description"))) for c in _criteria(raw).values()]
-        return len(ds) - len(set(ds))
+        """Same text twice in the SAME place. The same PDF sentence in the Part B branch and the Part D branch is normal."""
+        seen = []
+        def walk(node, ctx):
+            if not isinstance(node, dict):
+                return
+            if node.get("node_type") == "criterion":
+                seen.append((ctx, norm(str(node.get("description")))))
+            elif node.get("node_type") == "select_by" and isinstance(node.get("branches"), dict):
+                for name, b in node["branches"].items():
+                    walk(b, ctx + (name,))
+            else:
+                for c in node.get("children") or []:
+                    walk(c, ctx)
+        for n, cs in enumerate(raw.get("criteria_sets", [])):
+            walk((cs or {}).get("root"), (n,))          # Initial and Reauthorization sets are different places
+        return len(seen) - len(set(seen))
     if dups(after) > dups(before):
-        problems.append("the fix added a criterion whose text already exists in this indication (a duplicate)")
+        problems.append("the fix added a criterion whose text already exists in the same criteria set and branch (a duplicate)")
     if any(not (c.get("source") or {}).get("page") for c in _criteria(after).values()):
         problems.append("a criterion has no page after the fix")
     return problems
 
 
-def propose(doc: Document, ind: Indication, current: dict, feedback: str) -> Proposal:
+def _fast(ind: Indication, current: dict, feedback: str, rules: str) -> Proposal | None:
+    """Small answer (only the criteria that change) instead of the whole indication: several times faster.
+    Returns None when it cannot handle the request (structure change, unknown id, malformed answer); the caller then uses the full rewrite."""
+    import json
+    from phase1.verifier import _remove
+    before, after = copy.deepcopy(current), copy.deepcopy(current)
+    by_id = {c.get("criterion_id"): c for cs in after.get("criteria_sets", []) for c in extractor._walk(cs.get("root") or {})}
+    listing = [{"criterion_id": c.get("criterion_id"), "criterion_type": c.get("criterion_type"), "description": c.get("description"),
+                "parameters": c.get("parameters")} for c in by_id.values()]
+    user = f"Indication: {ind.name}\n\nSOURCE TEXT:\n{ind.text}\n\nDRAFT CRITERIA:\n{json.dumps(listing, ensure_ascii=False)}\n\nFEEDBACK:\n{feedback}"
+    if rules.strip():
+        user += f"\n\nRULES DECIDED BY THE STAFF (always follow them):\n{rules.strip()}"
+    out = llm.call_json(FAST_SYSTEM, user, stage=f"fix[{ind.name}]", max_tokens=6000, effort="low")
+    if out.get("needs_structure_change") or ("changes" not in out and "remove" not in out):
+        return None
+    changes, remove = out.get("changes") or [], out.get("remove") or []
+    if not isinstance(changes, list) or not isinstance(remove, list):
+        return None
+    if any(not isinstance(ch, dict) or ch.get("criterion_id") not in by_id for ch in changes) or any(r not in by_id for r in remove):
+        return None
+    for ch in changes:
+        c = by_id[ch["criterion_id"]]
+        if isinstance(ch.get("parameters"), dict):
+            c["parameters"] = ch["parameters"]
+        if ch.get("description") and norm(str(ch["description"])) in norm(ind.text):    # a description may only become exact source wording
+            c["description"] = ch["description"]
+    for rid in remove:
+        for cs in after.get("criteria_sets", []):
+            _remove(cs.get("root") or {}, by_id[rid])
+    problems = check_fix(before, after)
+    return Proposal(before, after, diff(before, after), not problems, problems, [], str(out.get("fixer_note") or ""))
+
+
+def propose(doc: Document, ind: Indication, current: dict, feedback: str, rules: str = "") -> Proposal:
+    try:
+        fast = _fast(ind, current, feedback, rules)
+    except llm.SpendCapExceeded:
+        raise
+    except Exception:           # a bad small answer must never block the fix: fall back to the full rewrite
+        fast = None
+    if fast is not None:
+        return fast
     before = copy.deepcopy(current)
     system = prompts.build_criteria_prompt(doc.template, ind.text, doc.sha256) + FIX_ADDENDUM
     import json
     user = (f"Indication: {ind.name}\n\nSource text:\n{ind.text}\n\nCurrent draft (JSON):\n{json.dumps(before, ensure_ascii=False)}"
             f"\n\nFeedback to apply:\n{feedback}")
-    after = llm.call_json(system, user, stage=f"fix[{ind.name}]")
+    if rules.strip():
+        user += f"\n\nRULES DECIDED BY THE STAFF (always follow them, they override your own preferences):\n{rules.strip()}"
+    after = llm.call_json(system, user, stage=f"fix[{ind.name}]", effort="low")
     note = after.pop("fixer_note", "") or ""
     flags = extractor.ground(after, ind)
     after["indication_id"] = before.get("indication_id", ind.indication_id)

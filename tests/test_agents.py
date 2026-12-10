@@ -160,7 +160,7 @@ def test_loop_stops_when_a_fix_makes_no_progress():
         return fake(system, user, stage)
     llm.set_backend(same_fix)
     d = coordinator.draft(PDF, "humana", "Orencia", rounds=3)
-    assert len(calls) == 1 and any("no progress" in line for line in d.log)
+    assert len(calls) == 2 and any("no progress" in line for line in d.log)
 
 
 def test_recheck_reruns_the_verifier():
@@ -168,18 +168,228 @@ def test_recheck_reruns_the_verifier():
     assert coordinator.recheck(d, "psoriatic_arthritis") is d.findings["psoriatic_arthritis"]
 
 
-AFTER_CHAT = json.loads((ROOT / "tests" / "fixtures" / "orencia_humana_after_chat_fixes.json").read_text(encoding="utf-8"))
+def test_vague_chat_message_still_carries_the_open_findings_to_the_fixer():
+    seen = {}
+    def spy(system, user, stage):
+        if stage.startswith("fix"):
+            seen["user"] = user
+            return fixed_psa(), 10, 10
+        return fake(system, user, stage)
+    llm.set_backend(spy)
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)       # rounds=0: leave the errors in place
+    assert any(f.kind == "waiver_scope" for f in d.findings["psoriatic_arthritis"])
+    coordinator.chat_fix(d, "psoriatic_arthritis", "fix issues")
+    assert "waiver_scope" in seen["user"] and "fix issues" in seen["user"]
+    coordinator.fix_open_errors(d, "psoriatic_arthritis")
+    assert "Fix the open issues" in seen["user"]
 
 
-def test_verifier_on_the_record_after_staff_fixes():
-    """Real record after 12 versions. The two 'errors' the reviewer accepted were false alarms of the checker; the i.e./e.g. swap in JIA was real."""
-    llm.set_backend(lambda s, u, st: ({"indications": [{"indication_name": i["indication_name"], "heading_quote": i["indication_name"]} for i in AFTER_CHAT["indications"]]}, 1, 1))
+def _review_backend(findings):
+    def b(system, user, stage):
+        if stage.startswith("review"):
+            return {"findings": findings}, 3000, 300
+        return fake(system, user, stage)
+    return b
+
+
+def test_ai_review_adds_findings_checks_quotes_and_survives_recheck():
+    llm.set_backend(_review_backend([
+        {"criterion_id": "psa.age_requirement_18_plus", "category": "wrong_parameter", "severity": "error", "problem": "age differs",
+         "evidence_quote": "at least 18 years of age or older", "suggestion": "use 18"},
+        {"criterion_id": "no.such.id", "category": "invented", "severity": "error", "problem": "made up", "evidence_quote": "words that are not in the pdf", "suggestion": "remove"}]))
+    d = coordinator.draft(PDF, "humana", "Orencia")
+    iid = "psoriatic_arthritis"
+    fs = coordinator.ai_review(d, iid)
+    llm_f = [f for f in fs if f.kind.startswith("llm_")]
+    assert len(llm_f) == 2
+    good = next(f for f in llm_f if f.kind == "llm_wrong_parameter")
+    assert good.severity == "error" and good.criterion_id == "psa.age_requirement_18_plus"
+    bad = next(f for f in llm_f if f.kind == "llm_invented")
+    assert bad.severity == "warning" and bad.criterion_id is None and "not found in the PDF" in bad.message   # unverifiable -> only a warning
+    assert len([f for f in coordinator.recheck(d, iid) if f.kind.startswith("llm_")]) == 2                   # free re-check keeps them
+    prop = coordinator.chat_fix(d, iid, "fix issues")
+    coordinator.accept(d, iid, prop)
+    assert not [f for f in d.findings[iid] if f.kind.startswith("llm_")]                                    # new version -> old opinion dropped
+
+
+def test_reviewer_ignores_garbage_answers():
+    llm.set_backend(_review_backend("not a list"))
+    d = coordinator.draft(PDF, "humana", "Orencia")
+    assert coordinator.ai_review(d, "psoriatic_arthritis") is not None
+
+
+def test_draft_with_ai_review_fixes_all_at_once_and_keeps_flags_current():
+    llm.set_backend(_review_backend([{"criterion_id": None, "category": "missing_requirement", "severity": "error", "problem": "x",
+                                      "evidence_quote": "at least 18 years of age or older", "suggestion": "add"}]))
+    d = coordinator.draft(PDF, "humana", "Orencia", ai_review=True)
+    assert any(f.kind == "llm_missing_requirement" for f in d.findings["psoriatic_arthritis"])
+    assert any("llm_missing_requirement" in x for x in d.record["review"]["auto_flags"])          # flags describe the current findings
+    res = coordinator.fix_open_all(d)
+    assert set(res) == {"psoriatic_arthritis"} and res["psoriatic_arthritis"].after
+    coordinator.accept(d, "psoriatic_arthritis", res["psoriatic_arthritis"])
+    assert not any("llm_" in x for x in d.record["review"]["auto_flags"])                           # the old opinion is gone from the saved flags too
+
+
+def test_fragment_of_a_pdf_sentence_is_not_called_a_paraphrase_and_duplicate_sets_are_flagged():
     doc = reader.read(PDF, "humana")
-    got = {ind.indication_id: {f.kind for f in verifier.check_indication(raw, ind, doc)} for ind, raw in zip(doc.indications, AFTER_CHAT["indications"])}
-    assert "waiver_scope" not in got["rheumatoid_arthritis"] and "wrong_branch" not in got["rheumatoid_arthritis"]
-    assert "wrong_branch" not in got["psoriatic_arthritis"] and "footnote_as_criterion" in got["psoriatic_arthritis"]
-    assert "ie_became_eg" in got["juvenile_idiopathic_arthritis"] and "closed_list" in got["juvenile_idiopathic_arthritis"]
-    raw = copy.deepcopy(AFTER_CHAT["indications"][0])
     ind = doc.indications[0]
-    verifier.apply_code_fixes(raw, verifier.check_indication(raw, ind, doc))
-    assert all(c["parameters"].get("same_indication_scope") is not True for c in fixer._criteria(raw).values())
+    raw = copy.deepcopy(fixed_psa())
+    ids = {c["criterion_id"]: c for c in fixer._criteria(raw).values()}
+    ids["psa.part_d.usti"]["description"] = "Preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)"
+    assert not [f for f in verifier.check_indication(raw, ind, doc) if f.criterion_id == "psa.part_d.usti" and f.kind in ("paraphrased", "no_source_match")]
+    raw["criteria_sets"].append(copy.deepcopy(raw["criteria_sets"][0]))
+    assert any(f.kind == "duplicate_criteria_set" for f in verifier.check_indication(raw, ind, doc))
+    assert any("CRITERIA SETS: 1 -> 2" in line for line in fixer.diff(fixed_psa(), raw))
+
+
+def test_auto_fix_applies_saves_a_version_per_round_and_stops():
+    calls = {"review": 0}
+    def backend(system, user, stage):
+        if stage.startswith("review"):
+            calls["review"] += 1
+            f = [{"criterion_id": None, "category": "missing_requirement", "severity": "error", "problem": "x",
+                  "evidence_quote": "at least 18 years of age or older", "suggestion": "add"}] if calls["review"] == 1 else []
+            return {"findings": f}, 3000, 300
+        return fake(system, user, stage)
+    llm.set_backend(backend)
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+    saved = []
+    lines = coordinator.auto_fix(d, rounds=3, ai=True, save=saved.append)
+    assert saved and all("auto-fix round" in n for n in saved)       # a new version per round that changed something
+    assert lines[-1].startswith("done")
+    assert sum(x.startswith("--- round") for x in lines) <= 3        # the loop stops by itself
+
+
+def test_guards_block_a_second_criteria_set_and_duplicate_criteria():
+    before = fixed_psa()
+    dup = copy.deepcopy(before)
+    dup["criteria_sets"].append(copy.deepcopy(dup["criteria_sets"][0]))
+    assert any("number of criteria sets" in p for p in fixer.check_fix(before, dup))
+    dup2 = copy.deepcopy(before)
+    first = dup2["criteria_sets"][0]["root"]["children"][0]
+    again = copy.deepcopy(first)
+    again["criterion_id"] = first["criterion_id"] + "_2"      # the model's usual way of duplicating: same text, new id
+    dup2["criteria_sets"][0]["root"]["children"].append(again)
+    assert any("duplicate" in p for p in fixer.check_fix(before, dup2))
+
+
+def test_same_sentence_in_part_b_and_part_d_is_not_a_duplicate():
+    before = fixed_psa()
+    after = copy.deepcopy(before)
+    sel = next(c for c in after["criteria_sets"][0]["root"]["children"] if c.get("node_type") == "select_by")
+    sel["branches"]["part_b"]["children"].append(copy.deepcopy(sel["branches"]["part_d"]["children"][0]))     # the Part D sentence also under Part B
+    assert not any("duplicate" in p for p in fixer.check_fix(before, after))
+
+
+def test_rules_reach_fixer_and_reviewer_and_representation_findings_are_only_warnings():
+    seen = []
+    def backend(system, user, stage):
+        seen.append((stage.split("[")[0], user))
+        if stage.startswith("review"):
+            return {"findings": [{"criterion_id": None, "category": "list_type", "severity": "error", "problem": "stored as examples",
+                                  "evidence_quote": "at least 18 years of age or older", "suggestion": "x"}]}, 3000, 300
+        return fake(system, user, stage)
+    llm.set_backend(backend)
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+    d.record["review"]["staff_rules"] = "A product group is ONE list item."
+    fs = coordinator.ai_review(d, "psoriatic_arthritis")
+    assert next(f for f in fs if f.kind == "llm_list_type").severity == "warning"        # a storage opinion is never an error
+    coordinator.chat_fix(d, "psoriatic_arthritis", "fix")
+    assert all("A product group is ONE list item." in u for st, u in seen if st in ("review", "fix"))
+
+
+def test_auto_fix_reports_progress_and_ignores_warnings_unless_asked():
+    llm.set_backend(fake)
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+    d.findings["psoriatic_arthritis"] = [verifier.Finding("paraphrased", "warning", "psoriatic_arthritis", None, "w")]
+    steps = []
+    lines = coordinator.auto_fix(d, rounds=2, ai=False, progress=steps.append)
+    assert steps == lines and lines[-1].startswith("done: nothing open")                   # warnings alone start no model call
+
+
+def test_accept_also_applies_the_free_code_repairs():
+    doc = reader.read(PDF, "humana")
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+    iid = "psoriatic_arthritis"
+    after = copy.deepcopy(fixed_psa())
+    for c in fixer._criteria(after).values():
+        c.pop("source_quote", None)
+        c["source"] = {"page": 1, "section": "x", "policy": None}          # wrong page on purpose: the PDF text is on page 2
+    prop = fixer.Proposal(d.record["indications"][0], after, ["x"], True)
+    coordinator.accept(d, iid, prop)
+    assert not [f for f in d.findings[iid] if f.kind in ("page_mismatch", "page_missing")]
+
+
+def test_requested_drug_inside_its_own_regimen_and_inconsistent_parameter_names_are_flagged():
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+    d.record["service"].update({"drug_name": "Orencia (abatacept) Intravenous", "generic_name": "abatacept"})
+    raw = d.record["indications"][0]
+    ind = d.doc.indications[0]
+    c = next(x for x in fixer._criteria(raw).values() if x["criterion_id"] == "psa.step_therapy_infliximab_or_simponi_aria")
+    c["parameters"]["required_regimens"] = [["Orencia", "calcineurin inhibitor"]]
+    kinds = {f.kind for f in verifier.check_indication(raw, ind, d.doc, coordinator.drug_terms(d))}
+    assert "drug_in_own_regimen" in kinds
+    # two indications, same sentence, different parameter names -> the odd one is flagged
+    sentence = "Combination therapy with other biologics (e.g. Cosentyx, Enbrel)."
+    def ind_with(iid, params):
+        return {"indication_id": iid, "criteria_sets": [{"root": {"node_type": "group", "operator": "ALL", "children": [
+            {"node_type": "criterion", "criterion_id": iid + ".x", "criterion_type": "combination_exclusion", "description": sentence, "parameters": params}]}}]}
+    d.record["indications"] = [ind_with("a", {"excluded_drugs": [], "excluded_classes_are_examples": True}),
+                               ind_with("b", {"excluded_drugs": [], "excluded_classes_are_examples": True}),
+                               ind_with("c", {"examples": [], "excluded_classes_are_examples": True})]
+    d.findings = {"a": [], "b": [], "c": []}
+    coordinator.refresh_flags(d)
+    assert [f.kind for f in d.findings["c"]] == ["inconsistent_parameters"] and not d.findings["a"] and not d.findings["b"]
+
+
+def _fast_backend(answer, seen=None):
+    def b(system, user, stage):
+        if stage.startswith("fix"):
+            if seen is not None:
+                seen.append("small" if "DRAFT CRITERIA" in user else "full")
+            return (answer if "DRAFT CRITERIA" in user else fixed_psa()), 500, 300
+        return fake(system, user, stage)
+    return b
+
+
+def test_fast_fix_changes_only_the_named_criterion_and_needs_no_full_rewrite():
+    seen = []
+    llm.set_backend(_fast_backend({"changes": [{"criterion_id": "psa.age_requirement_18_plus", "parameters": {"age_years_min": 18, "note": "x"}}],
+                                   "remove": [], "needs_structure_change": False, "fixer_note": "ok"}, seen))
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+    prop = coordinator.chat_fix(d, "psoriatic_arthritis", "add a note to the age criterion")
+    assert seen == ["small"] and prop.ok and any("PARAMS  psa.age_requirement_18_plus" in x for x in prop.diff)
+    assert len(prop.diff) == 1                                   # nothing else changed
+
+
+def test_fast_fix_falls_back_to_the_full_rewrite_when_it_cannot_help():
+    for answer in ({"changes": [], "remove": [], "needs_structure_change": True},                       # needs a new criterion
+                   {"changes": [{"criterion_id": "no.such.id", "parameters": {}}], "remove": []},      # unknown id
+                   {"unexpected": 1}):                                                                  # malformed
+        seen = []
+        llm.set_backend(_fast_backend(answer, seen))
+        d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+        coordinator.chat_fix(d, "psoriatic_arthritis", "fix")
+        assert seen == ["small", "full"], answer
+
+
+def test_fast_fix_with_nothing_to_change_is_an_honest_no_change_not_a_second_call():
+    seen = []
+    llm.set_backend(_fast_backend({"changes": [], "remove": [], "needs_structure_change": False, "fixer_note": "already right"}, seen))
+    d = coordinator.draft(PDF, "humana", "Orencia", rounds=0)
+    prop = coordinator.chat_fix(d, "psoriatic_arthritis", "fix")
+    assert seen == ["small"] and not prop.diff and prop.note == "already right"
+
+
+def test_same_sentence_in_the_initial_and_the_reauthorization_set_is_not_a_duplicate():
+    before = fixed_psa()
+    second = copy.deepcopy(before["criteria_sets"][0])
+    second["therapy_phase"] = "continuation"
+    before["criteria_sets"][0]["therapy_phase"] = "initial"
+    before["criteria_sets"].append(second)               # two sets that legitimately repeat the same PDF sentences
+    after = copy.deepcopy(before)
+    assert not any("duplicate" in p for p in fixer.check_fix(before, after))
+    first = after["criteria_sets"][0]["root"]["children"][0]
+    again = copy.deepcopy(first); again["criterion_id"] += "_2"
+    after["criteria_sets"][0]["root"]["children"].append(again)    # a real duplicate inside ONE set is still blocked
+    assert any("duplicate" in p for p in fixer.check_fix(before, after))

@@ -97,15 +97,25 @@ if b1.button("AI review all (model call)"):
     e = sum(counts(d.findings.get(i, []))[0] for i in ids); w = sum(counts(d.findings.get(i, []))[1] for i in ids)
     S.banner = [f"AI review of the current version done: {e} error(s), {w} warning(s) in total."] + notes
     st.rerun()
-has_open = any(coordinator.open_issues(d, i) for i in ids)
+S["with_warnings"] = st.checkbox("Also fix warnings (more model calls; warnings are softer opinions)", value=S.get("with_warnings", False))
+has_open = any(coordinator.open_issues(d, i, S["with_warnings"]) for i in ids)
 if b2.button("Fix until clean (model calls, up to 3 rounds)", disabled=not has_open, type="primary"):
-    with st.spinner("Fixing, saving a new version, reviewing again ... (1-5 minutes)"):
+    with st.status("Fixing, saving a new version, reviewing again ...", expanded=True) as status:
         try:
-            S.banner = coordinator.auto_fix(d, rounds=3, ai=S["auto_review"], save=save_version)
+            S.banner = coordinator.auto_fix(d, rounds=3, ai=S["auto_review"], save=save_version, include_warnings=S["with_warnings"], progress=status.write)
+            status.update(label="Finished", state="complete")
         except llm.SpendCapExceeded as ex:
             S.banner = [f"Stopped: {ex}"]
+            status.update(label="Stopped", state="error")
     S.chat.append(("assistant", "Fix until clean:\n" + "\n".join(S.banner)))
     st.rerun()
+with st.expander("Your rules (the fixer and the reviewer must follow these)"):
+    st.caption("Decisions you make once, in plain words, so the model stops going back and forth. They are saved with the record.")
+    rules_now = st.text_area("Rules", value=rec["review"].get("staff_rules", ""), height=140, label_visibility="collapsed")
+    if rules_now != rec["review"].get("staff_rules", ""):
+        rec["review"]["staff_rules"] = rules_now
+        store.save(rec, "rules for the fixer changed")
+        st.rerun()
 if S.banner:
     with st.container(border=True):
         st.markdown("**Last action**")

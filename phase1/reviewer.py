@@ -28,6 +28,8 @@ Look for:
 
 Rules:
 - Report ONLY what the source text supports. Every finding needs "evidence_quote": words copied EXACTLY from the source text.
+- Be consistent: judge only what the source text says. Do not ask for a different way of storing something that already
+  says the same thing. Prefer to report fewer, certain problems.
 - Do not report style, wording preferences, missing ICD-10 codes, or things the source does not mention.
 - Do not report a problem that is already correct. If the draft is right, return an empty list.
 - A finding must describe something that IS wrong in the draft right now. No reminders, no "make sure", no "check that".
@@ -49,9 +51,17 @@ def _strip_sources(node):
     return node
 
 
-def review(ind: Indication, current: dict) -> list[Finding]:
+REPRESENTATION = {"list_type", "duplicated_text", "wrong_type"}   # how something is stored, not whether the coverage decision is right: never an error
+
+
+def review(ind: Indication, current: dict, rules: str = "", recent: str = "") -> list[Finding]:
     ids = {c.get("criterion_id") for cs in current.get("criteria_sets", []) for c in _walk(cs.get("root") or {})}
     user = f"Indication: {ind.name}\n\nSOURCE TEXT:\n{ind.text}\n\nDRAFT (JSON):\n{json.dumps(_strip_sources(current), ensure_ascii=False)}"
+    if rules.strip():
+        user += f"\n\nRULES DECIDED BY THE STAFF (the draft may follow them; never report something that follows them):\n{rules.strip()}"
+    if recent.strip():
+        user += ("\n\nCHANGES ALREADY APPLIED BY THE FIXER TO THIS DRAFT (do not give advice that undoes them, and do not re-raise "
+                 f"a problem they resolved):\n{recent.strip()}")
     out = llm.call_json(REVIEW_SYSTEM, user, stage=f"review[{ind.name}]", max_tokens=4000, effort="low")
     items = out.get("findings")
     found, src = [], norm(ind.text)
@@ -64,6 +74,8 @@ def review(ind: Indication, current: dict) -> list[Finding]:
         if not quote or norm(quote) not in src:          # a finding that cannot point at the PDF is only a suspicion
             sev = "warning"
             problem += " (the model's quote was not found in the PDF text: check this yourself)"
+        if str(it.get("category")) in REPRESENTATION:
+            sev = "warning"
         cid = it.get("criterion_id") if it.get("criterion_id") in ids else None
         found.append(Finding("llm_" + str(it.get("category") or "review").replace(" ", "_"), sev, ind.indication_id, cid,
                              problem + (f' PDF says: "{quote[:160]}"' if quote else ""), str(it.get("suggestion") or "")))

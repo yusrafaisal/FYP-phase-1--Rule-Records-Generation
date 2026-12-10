@@ -166,6 +166,58 @@ def discover(region: list[Line]) -> list[dict]:
     return out.get("indications", [])
 
 
+def _list_lines(region: list[Line], template: dict) -> set[int]:
+    """Line numbers of the policy's up-front list of conditions (profile: conditions_list start/end markers).
+    Those bullets name every indication but hold no criteria, so a heading must never be matched there."""
+    cl = template.get("conditions_list") or {}
+    a, b = cl.get("start_marker"), cl.get("end_marker")
+    if not (a and b):
+        return set()
+    i = next((n for n, (_, t) in enumerate(region) if a in t), None)
+    if i is None:
+        return set()
+    j = next((n for n in range(i, len(region)) if b in region[n][1]), None)
+    return set(range(i, (j if j is not None else i) + 1))
+
+
+def not_covered_items(doc: Document) -> list[dict]:
+    """The policy's own list of conditions that are NOT covered (profile: exclusion_section.heading_pattern, e.g. Cigna's
+    'CONDITIONS NOT COVERED') -> one record-level exclusion per numbered item, as in samples_rr/xolair__cigna__commercial.json.
+    Pure code: nothing is paraphrased, the item's own title and the PDF text are copied."""
+    pat = (doc.template.get("exclusion_section") or {}).get("heading_pattern")
+    if not pat:
+        return []
+    try:
+        head = re.compile(rf"\s*(?:{pat})\s*:?\s*", re.I)
+    except re.error:
+        return []
+    sm = doc.template.get("section_map", {})
+    stop = {_heading_key(h) for h in sm.get("skip", [])}
+    for name, hs in sm.get("keep", {}).items():
+        if name != "exclusions":
+            stop |= {_heading_key(h) for h in hs}
+    start = next((i for i, (_, t) in enumerate(doc.lines) if head.fullmatch(t)), None)
+    if start is None:
+        return []
+    heading_text = doc.lines[start][1].strip()
+    items: list[tuple[int, list[str]]] = []
+    for p, t in doc.lines[start + 1:]:
+        if _heading_key(t) in stop:
+            break
+        if re.match(r"^\d+\.\s+\S", t):
+            items.append((p, [t]))
+        elif items:
+            items[-1][1].append(t)
+    out = []
+    for page, parts in items:
+        text = _LEAD.sub("", _join(parts), count=1).strip()
+        title, _, rest = text.partition(". ")
+        out.append({"indication_name": title.strip().rstrip("."), "reason": "unproven",
+                    "source": {"page": page, "section": heading_text.title() if heading_text.isupper() else heading_text, "policy": None},
+                    "notes": rest.strip()[:400]})
+    return out
+
+
 def read(pdf_path: str, payer_id: str) -> Document:
     warnings: list[str] = []
     lines = read_lines(pdf_path)
@@ -176,10 +228,11 @@ def read(pdf_path: str, payer_id: str) -> Document:
     doc = Document(pdf_path, hashlib.sha256(Path(pdf_path).read_bytes()).hexdigest(), payer_id, template, lines, region,
                    raw_text=raw_text, warnings=warnings)
     found = discover(region)
+    skip = _list_lines(region, template)  # the 'Condition(s) listed in policy' bullets repeat every indication name
     starts, pos = [], 0
     for d in found:
         q = norm(d.get("heading_quote") or d["indication_name"])
-        i = next((i for i in range(pos, len(region)) if q and q in norm(region[i][1])), None)
+        i = next((i for i in range(pos, len(region)) if i not in skip and q and q in norm(region[i][1])), None)
         if i is None:
             warnings.append(f"could not find the heading of '{d['indication_name']}' in the PDF text; skipped")
             continue
