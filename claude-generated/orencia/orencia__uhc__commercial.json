@@ -1,0 +1,1394 @@
+{
+  "$schema": "benefitiq/rule_record/v1",
+  "record_id": "orencia__uhc__commercial",
+  "status": "draft",
+  "policy_source": {
+    "policy_number": "2026D0039W",
+    "effective_date": "2026-06-01",
+    "retrieved_date": "2026-12-13",
+    "document_sha256": "7e5046324ddd10dee9428afb56a2ff0b00aaa977b0fb1ddcc501f32b074e19ed",
+    "pdf_path": "drug-payer_policies/UHC/orencia_uhc.pdf",
+    "payer_name": "UnitedHealthcare",
+    "line_of_business": "commercial",
+    "predecessor_policy_number": "2025D0039V",
+    "related_policies": [
+      "Provider Administered Drugs - Site of Care (UnitedHealthcare Commercial)",
+      "Orencia (Abatacept) Injection for Intravenous Infusion - UnitedHealthcare Community Plan policy"
+    ]
+  },
+  "service": {
+    "drug_name": "Orencia",
+    "generic_name": "abatacept",
+    "manufacturer": "Bristol-Myers Squibb",
+    "route": "intravenous_infusion",
+    "hcpcs_codes": [
+      {
+        "code": "J0129",
+        "description": "Injection, abatacept, 10 mg"
+      }
+    ],
+    "admin_cpt_codes": []
+  },
+  "payer": {
+    "payer_id": "uhc",
+    "payer_name": "UnitedHealthcare",
+    "line_of_business": "commercial",
+    "provider_template_version": "1.0"
+  },
+  "benefit_routing": {
+    "benefit_type": "medical",
+    "applies_to_this_request": true,
+    "routing_notes": "Medical Benefit Drug Policy for Orencia (abatacept) injection for intravenous infusion (2026D0039W; UnitedHealthcare Commercial and Individual Exchange; effective 06/01/2026). Per the Coverage Rationale, self-administered subcutaneous Orencia is obtained under the pharmacy benefit unless the member's benefit plan documents say otherwise (exception: UnitedHealthcare of California plans with a delegated provider group conducting the prior authorization review, where self-administered Orencia may be obtained under the medical benefit); that subcutaneous product is not covered by this document. HCPCS J0129 (10 mg); no administration CPT codes are listed. The policy lists 'Provider Administered Drugs - Site of Care' as a related commercial policy (site-of-care rules are not in this document). Benefit Considerations: some certificates of coverage allow coverage of experimental/investigational/unproven treatments for life-threatening illnesses, and some states mandate off-label coverage; the member-specific benefit plan document must be consulted. Instructions for Use: the member-specific benefit plan document governs in a conflict, the policy may also be applied to Medicare Advantage plans in certain instances (where there is no NCD/LCD or other Medicare guidance, the MAO may create its own coverage determinations), and UnitedHealthcare may use third-party tools such as InterQual criteria.",
+    "site_of_care_policy_link": null,
+    "medicare_advantage_precedence": null
+  },
+  "indications": [
+    {
+      "indication_id": "polyarticular_jia",
+      "indication_name": "Polyarticular Juvenile Idiopathic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "M08.00-M08.0A",
+          "description": "Unspecified juvenile rheumatoid arthritis (by site; M08.0A = other specified site)"
+        },
+        {
+          "code": "M08.20-M08.2A",
+          "description": "Juvenile rheumatoid arthritis with systemic onset (by site; M08.2A = other specified site)"
+        },
+        {
+          "code": "M08.3",
+          "description": "Juvenile rheumatoid polyarthritis (seronegative)"
+        },
+        {
+          "code": "M08.80-M08.89",
+          "description": "Other juvenile arthritis (by site)"
+        },
+        {
+          "code": "M08.90-M08.9A",
+          "description": "Juvenile arthritis, unspecified (by site; M08.9A = other specified site)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- initial therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Diagnosis of moderately to severely active polyarticular juvenile idiopathic arthritis (PJIA)",
+                "criticality": "critical",
+                "parameters": {
+                  "severity": "moderately to severely active"
+                },
+                "chart_fact_key": "diagnosis_pjia",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Medically Necessary) / Initial (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Orencia is initiated and titrated according to FDA labeled dosing for polyarticular juvenile idiopathic arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for polyarticular juvenile idiopathic arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Medically Necessary) / Initial (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Orencia in combination with a systemic targeted immunomodulator [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Rinvoq (upadacitinib), Simponi (golimumab), Xeljanz/Xeljanz XR (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Cimzia (certolizumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Rinvoq (upadacitinib)",
+                    "Simponi (golimumab)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Medically Necessary) / Initial (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Medically Necessary) / Initial (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- continuation of therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.previously_received_orencia",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has previously received Orencia injection for intravenous infusion",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Orencia (abatacept)",
+                  "formulation": "injection for intravenous infusion"
+                },
+                "chart_fact_key": "previously_received_orencia_iv",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Medically Necessary) / Continuation (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Documentation of positive clinical response",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "polyarticular_jia_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Medically Necessary) / Continuation (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Orencia is dosed according to FDA labeled dosing for polyarticular juvenile idiopathic arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for polyarticular juvenile idiopathic arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Medically Necessary) / Continuation (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Orencia in combination with a systemic targeted immunomodulator [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Rinvoq (upadacitinib), Simponi (golimumab), Xeljanz/Xeljanz XR (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Cimzia (certolizumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Rinvoq (upadacitinib)",
+                    "Simponi (golimumab)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Medically Necessary) / Continuation (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "rheumatoid_arthritis",
+      "indication_name": "Rheumatoid Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "M05.A",
+          "description": "Abnormal rheumatoid factor and anti-citrullinated protein antibody with rheumatoid arthritis"
+        },
+        {
+          "code": "M05.00-M05.09",
+          "description": "Felty's syndrome (all sites)"
+        },
+        {
+          "code": "M05.20-M05.69",
+          "description": "Rheumatoid arthritis with rheumatoid factor and organ/system involvement: vasculitis (M05.2x), heart disease (M05.3x), myopathy (M05.4x), polyneuropathy (M05.5x), involvement of other organs and systems (M05.6x); all sites"
+        },
+        {
+          "code": "M05.70-M05.9",
+          "description": "Rheumatoid arthritis with rheumatoid factor without organ/systems involvement (M05.7x); other rheumatoid arthritis with rheumatoid factor (M05.8x); with rheumatoid factor, unspecified (M05.9); all sites (M05.7A and M05.8A = other specified site)"
+        },
+        {
+          "code": "M06.00-M06.0A",
+          "description": "Rheumatoid arthritis without rheumatoid factor; all sites (M06.0A = other specified site)"
+        },
+        {
+          "code": "M06.1",
+          "description": "Adult-onset Still's disease"
+        },
+        {
+          "code": "M06.80-M06.9",
+          "description": "Other specified rheumatoid arthritis (M06.8x; M06.8A = other specified site) and rheumatoid arthritis, unspecified (M06.9)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- initial therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Diagnosis of moderately to severely active rheumatoid arthritis (RA)",
+                "criticality": "critical",
+                "parameters": {
+                  "severity": "moderately to severely active"
+                },
+                "chart_fact_key": "diagnosis_rheumatoid_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Meets ONE of the following (a, b or c)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.mn.init.dmard_trial",
+                    "criterion_type": "step_therapy",
+                    "description": "History of failure intolerance to a 3-month trial of one non-biologic disease modifying anti-rheumatic drug (DMARD) (e.g., methotrexate, leflunomide, sulfasalazine, hydroxychloroquine) at maximally indicated doses unless contraindicated or clinically significant adverse effects are experienced",
+                    "criticality": "critical",
+                    "parameters": {
+                      "min_trial_days": 90,
+                      "required_prior_agents_count": 1,
+                      "example_agents": [
+                        "methotrexate",
+                        "leflunomide",
+                        "sulfasalazine",
+                        "hydroxychloroquine"
+                      ],
+                      "at_max_dose_required": true,
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true
+                    },
+                    "chart_fact_key": "csdmard_trial_3mo",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (2) first bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.mn.init.prior_targeted_immunomodulator",
+                    "criterion_type": "step_therapy",
+                    "description": "Patient has been previously treated with a systemic targeted immunomodulator FDA-approved for the treatment of rheumatoid arthritis [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Rinvoq (upadacitinib), Simponi (golimumab), Xeljanz/Xeljanz XR (tofacitinib)]",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_agents": [
+                        "adalimumab",
+                        "Cimzia (certolizumab)",
+                        "Enbrel (etanercept)",
+                        "Olumiant (baricitinib)",
+                        "Rinvoq (upadacitinib)",
+                        "Simponi (golimumab)",
+                        "Xeljanz/Xeljanz XR (tofacitinib)"
+                      ],
+                      "list_is_examples_only": true,
+                      "fda_approved_for": "rheumatoid arthritis",
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_excuses_trial": false
+                    },
+                    "chart_fact_key": "prior_systemic_targeted_immunomodulator",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (2) second bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.mn.init.currently_on_orencia",
+                    "criterion_type": "currently_on_drug",
+                    "description": "Patient is currently on Orencia",
+                    "criticality": "critical",
+                    "parameters": {
+                      "current_medication": "Orencia (abatacept)"
+                    },
+                    "chart_fact_key": "currently_on_orencia",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (2) third bullet",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Orencia is initiated and titrated according to FDA labeled dosing for rheumatoid arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for rheumatoid arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Orencia in combination with a systemic targeted immunomodulator [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Rinvoq (upadacitinib), Simponi (golimumab), Xeljanz/Xeljanz XR (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Cimzia (certolizumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Rinvoq (upadacitinib)",
+                    "Simponi (golimumab)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (4)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (5)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- continuation of therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.previously_received_orencia",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has previously received Orencia injection for intravenous infusion",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Orencia (abatacept)",
+                  "formulation": "injection for intravenous infusion"
+                },
+                "chart_fact_key": "previously_received_orencia_iv",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Continuation (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Documentation of positive clinical response",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "rheumatoid_arthritis_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Continuation (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Orencia is dosed according to FDA labeled dosing for rheumatoid arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for rheumatoid arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Continuation (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Orencia in combination with a systemic targeted immunomodulator [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Rinvoq (upadacitinib), Simponi (golimumab), Xeljanz/Xeljanz XR (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Cimzia (certolizumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Rinvoq (upadacitinib)",
+                    "Simponi (golimumab)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Continuation (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "psoriatic_arthritis",
+      "indication_name": "Psoriatic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "L40.50-L40.59",
+          "description": "Arthropathic psoriasis (unspecified; distal interphalangeal; arthritis mutilans; psoriatic spondylitis; juvenile; other)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist",
+        "dermatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- initial therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Diagnosis of active psoriatic arthritis (PsA)",
+                "criticality": "critical",
+                "parameters": {
+                  "severity": "active"
+                },
+                "chart_fact_key": "diagnosis_psoriatic_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Initial (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Meets ONE of the following (a, b or c)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.mn.init.methotrexate_trial",
+                    "criterion_type": "step_therapy",
+                    "description": "History of failure to a 3-month trial of methotrexate at the maximally indicated dose, unless contraindicated or clinically significant adverse effects are experienced",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_agent": "methotrexate",
+                      "min_trial_days": 90,
+                      "at_max_dose_required": true,
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true
+                    },
+                    "chart_fact_key": "methotrexate_failed_or_contraindicated",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Psoriatic Arthritis (Medically Necessary) / Initial (2) first bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.mn.init.prior_targeted_immunomodulator",
+                    "criterion_type": "step_therapy",
+                    "description": "Patient has been previously treated with a systemic targeted immunomodulator FDA-approved for the treatment of psoriatic arthritis [e.g., adalimumab, Bimzelx (bimekizumab-bkzx), Cimzia (certolizumab), Cosentyx (secukinumab), Enbrel (etanercept), Otezla (apremilast), Rinvoq (upadacitinib), Simponi (golimumab), Skyrizi (risankizumab), Taltz (ixekizumab), Tremfya (guselkumab), Xeljanz/Xeljanz XR (tofacitinib), ustekinumab]",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_agents": [
+                        "adalimumab",
+                        "Bimzelx (bimekizumab-bkzx)",
+                        "Cimzia (certolizumab)",
+                        "Cosentyx (secukinumab)",
+                        "Enbrel (etanercept)",
+                        "Otezla (apremilast)",
+                        "Rinvoq (upadacitinib)",
+                        "Simponi (golimumab)",
+                        "Skyrizi (risankizumab)",
+                        "Taltz (ixekizumab)",
+                        "Tremfya (guselkumab)",
+                        "Xeljanz/Xeljanz XR (tofacitinib)",
+                        "ustekinumab"
+                      ],
+                      "list_is_examples_only": true,
+                      "fda_approved_for": "psoriatic arthritis",
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_excuses_trial": false
+                    },
+                    "chart_fact_key": "prior_systemic_targeted_immunomodulator",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Psoriatic Arthritis (Medically Necessary) / Initial (2) second bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.mn.init.currently_on_orencia",
+                    "criterion_type": "currently_on_drug",
+                    "description": "Patient is currently on Orencia",
+                    "criticality": "critical",
+                    "parameters": {
+                      "current_medication": "Orencia (abatacept)"
+                    },
+                    "chart_fact_key": "currently_on_orencia",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Psoriatic Arthritis (Medically Necessary) / Initial (2) third bullet",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Orencia is initiated and titrated according to FDA labeled dosing for psoriatic arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for psoriatic arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Initial (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Orencia in combination with a systemic targeted immunomodulator [e.g., adalimumab, Bimzelx (bimekizumab-bkzx), Cimzia (certolizumab), Cosentyx (secukinumab), Enbrel (etanercept), Otezla (apremilast), Rinvoq (upadacitinib), Simponi (golimumab), Skyrizi (risankizumab), Taltz (ixekizumab), Tremfya (guselkumab), Xeljanz/Xeljanz XR (tofacitinib), ustekinumab] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Cimzia (certolizumab)",
+                    "Cosentyx (secukinumab)",
+                    "Enbrel (etanercept)",
+                    "Otezla (apremilast)",
+                    "Rinvoq (upadacitinib)",
+                    "Simponi (golimumab)",
+                    "Skyrizi (risankizumab)",
+                    "Taltz (ixekizumab)",
+                    "Tremfya (guselkumab)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)",
+                    "ustekinumab"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Initial (4)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with ONE of the following: a rheumatologist or a dermatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist",
+                    "dermatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Initial (5)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- continuation of therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.previously_received_orencia",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has previously received Orencia injection for intravenous infusion",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Orencia (abatacept)",
+                  "formulation": "injection for intravenous infusion"
+                },
+                "chart_fact_key": "previously_received_orencia_iv",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Continuation (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Documentation of a positive clinical response",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "psoriatic_arthritis_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Continuation (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Orencia is dosed according to FDA labeled dosing for psoriatic arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for psoriatic arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Continuation (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Orencia in combination with a systemic targeted immunomodulator [e.g., adalimumab, Bimzelx (bimekizumab-bkzx), Cimzia (certolizumab), Cosentyx (secukinumab), Enbrel (etanercept), Otezla (apremilast), Rinvoq (upadacitinib), Simponi (golimumab), Skyrizi (risankizumab), Taltz (ixekizumab), Tremfya (guselkumab), Xeljanz/Xeljanz XR (tofacitinib), ustekinumab] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Cimzia (certolizumab)",
+                    "Cosentyx (secukinumab)",
+                    "Enbrel (etanercept)",
+                    "Otezla (apremilast)",
+                    "Rinvoq (upadacitinib)",
+                    "Simponi (golimumab)",
+                    "Skyrizi (risankizumab)",
+                    "Taltz (ixekizumab)",
+                    "Tremfya (guselkumab)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)",
+                    "ustekinumab"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Continuation (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "chronic_gvhd",
+      "indication_name": "Chronic Graft-Versus-Host Disease (steroid-refractory)",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "D89.811-D89.812",
+          "description": "Chronic graft-versus-host disease (D89.811); acute on chronic graft versus host disease (D89.812)"
+        }
+      ],
+      "prescriber_specialties_accepted": [],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Proven and/or medically necessary -- initial therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd.mn.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Diagnosis of steroid-refractory chronic GVHD",
+                "criticality": "critical",
+                "parameters": {
+                  "condition": "steroid-refractory chronic graft-versus-host disease"
+                },
+                "chart_fact_key": "diagnosis_steroid_refractory_chronic_gvhd",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Chronic GVHD (Proven and/or Medically Necessary) / Initial (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Meets ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "chronic_gvhd.mn.init.with_corticosteroids",
+                    "criterion_type": "attestation",
+                    "description": "Patient is receiving Orencia in combination with systemic corticosteroids",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_concomitant_agents": [
+                        "systemic corticosteroids"
+                      ]
+                    },
+                    "chart_fact_key": "concomitant_systemic_corticosteroids",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Chronic GVHD (Proven and/or Medically Necessary) / Initial (2) first bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "chronic_gvhd.mn.init.corticosteroid_intolerant",
+                    "criterion_type": "diagnosis",
+                    "description": "Patient is intolerant to systemic corticosteroid therapy",
+                    "criticality": "critical",
+                    "parameters": null,
+                    "chart_fact_key": "intolerant_to_systemic_corticosteroids",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Chronic GVHD (Proven and/or Medically Necessary) / Initial (2) second bullet",
+                      "policy": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Proven and/or medically necessary -- continuation of therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Documentation of positive clinical response",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "chronic_gvhd_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Chronic GVHD (Proven and/or Medically Necessary) / Continuation (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd.mn.cont.continues_to_experience",
+                "criterion_type": "diagnosis",
+                "description": "Patient continues to experience chronic GVHD",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "chronic_gvhd_ongoing",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Chronic GVHD (Proven and/or Medically Necessary) / Continuation (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Meets ONE of the following (a, b or c)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "chronic_gvhd.mn.cont.with_corticosteroids",
+                    "criterion_type": "attestation",
+                    "description": "Patient is receiving Orencia in combination with systemic corticosteroids",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_concomitant_agents": [
+                        "systemic corticosteroids"
+                      ]
+                    },
+                    "chart_fact_key": "concomitant_systemic_corticosteroids",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Chronic GVHD (Proven and/or Medically Necessary) / Continuation (3) first bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "chronic_gvhd.mn.cont.corticosteroid_intolerant",
+                    "criterion_type": "diagnosis",
+                    "description": "Patient is intolerant to systemic corticosteroid therapy",
+                    "criticality": "critical",
+                    "parameters": null,
+                    "chart_fact_key": "intolerant_to_systemic_corticosteroids",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Chronic GVHD (Proven and/or Medically Necessary) / Continuation (3) second bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "chronic_gvhd.mn.cont.tapered_off",
+                    "criterion_type": "diagnosis",
+                    "description": "Patient has been successfully tapered off of corticosteroid therapy",
+                    "criticality": "critical",
+                    "parameters": null,
+                    "chart_fact_key": "successfully_tapered_off_corticosteroids",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Chronic GVHD (Proven and/or Medically Necessary) / Continuation (3) third bullet",
+                      "policy": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "acute_gvhd_prophylaxis",
+      "indication_name": "Prophylaxis of Acute Graft-Versus-Host Disease (aGVHD)",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Proven and/or medically necessary -- ALL of the following (authorization is for no more than 4 doses)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "acute_gvhd_prophylaxis.mn.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "Patient is at least 2 years old",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Prophylaxis of Acute GVHD (Proven and/or Medically Necessary) / (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Meets ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "acute_gvhd_prophylaxis.mn.init.hsct_matched_donor",
+                    "criterion_type": "procedure_requirement",
+                    "description": "Patient is undergoing hematopoietic stem cell transplantation (HSCT) from a matched donor",
+                    "criticality": "critical",
+                    "parameters": {
+                      "donor_match": "matched"
+                    },
+                    "chart_fact_key": "hsct_matched_donor",
+                    "fhir_resource_hint": "Procedure",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Prophylaxis of Acute GVHD (Proven and/or Medically Necessary) / (2) first bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "acute_gvhd_prophylaxis.mn.init.hsct_mismatched_unrelated",
+                    "criterion_type": "procedure_requirement",
+                    "description": "Patient is undergoing HSCT from a 1 allele-mismatched unrelated donor",
+                    "criticality": "critical",
+                    "parameters": {
+                      "donor_type": "unrelated",
+                      "donor_match": "1 allele-mismatched"
+                    },
+                    "chart_fact_key": "hsct_1_allele_mismatched_unrelated_donor",
+                    "fhir_resource_hint": "Procedure",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Prophylaxis of Acute GVHD (Proven and/or Medically Necessary) / (2) second bullet",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "acute_gvhd_prophylaxis.mn.init.with_calcineurin_inhibitor",
+                "criterion_type": "attestation",
+                "description": "Patient is receiving Orencia in combination with a calcineurin inhibitor",
+                "criticality": "critical",
+                "parameters": {
+                  "required_concomitant_agents": [
+                    "calcineurin inhibitor"
+                  ]
+                },
+                "chart_fact_key": "concomitant_calcineurin_inhibitor",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Prophylaxis of Acute GVHD (Proven and/or Medically Necessary) / (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "acute_gvhd_prophylaxis.mn.init.with_methotrexate",
+                "criterion_type": "attestation",
+                "description": "Patient is receiving Orencia in combination with methotrexate",
+                "criticality": "critical",
+                "parameters": {
+                  "required_concomitant_agents": [
+                    "methotrexate"
+                  ]
+                },
+                "chart_fact_key": "concomitant_methotrexate",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Prophylaxis of Acute GVHD (Proven and/or Medically Necessary) / (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "ici_related_toxicities",
+      "indication_name": "Immune Checkpoint Inhibitor-Related Toxicities",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "T45.1X5A-T45.1X5S",
+          "description": "Adverse effect of antineoplastic and immunosuppressive drugs (initial encounter, subsequent encounter, sequela)"
+        }
+      ],
+      "prescriber_specialties_accepted": [],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Proven and/or medically necessary -- ALL of the following (authorization is for no more than 4 doses)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "ici_related_toxicities.mn.init.recent_ici",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has recently received checkpoint inhibitor therapy [e.g., Keytruda (Pembrolizumab), Opdivo (Nivolumab)]",
+                "criticality": "critical",
+                "parameters": {
+                  "example_agents": [
+                    "Keytruda (pembrolizumab)",
+                    "Opdivo (nivolumab)"
+                  ],
+                  "list_is_examples_only": true,
+                  "recency": "recently (not further defined)"
+                },
+                "chart_fact_key": "recent_checkpoint_inhibitor_therapy",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Immune Checkpoint Inhibitor-Related Toxicities (Proven and/or Medically Necessary) / (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ici_related_toxicities.mn.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Diagnosis of severe (G3) or life threatening (G4) immunotherapy-related myocarditis, pericarditis, arrhythmias, or impaired ventricular function, or conduction abnormalities",
+                "criticality": "critical",
+                "parameters": {
+                  "grades": [
+                    "G3",
+                    "G4"
+                  ],
+                  "conditions": [
+                    "myocarditis",
+                    "pericarditis",
+                    "arrhythmias",
+                    "impaired ventricular function",
+                    "conduction abnormalities"
+                  ]
+                },
+                "chart_fact_key": "diagnosis_severe_ici_cardiac_toxicity",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Immune Checkpoint Inhibitor-Related Toxicities (Proven and/or Medically Necessary) / (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ici_related_toxicities.mn.init.no_improvement_methylprednisolone",
+                "criterion_type": "step_therapy",
+                "description": "No improvement of toxicity within 24 hours of starting pulse-dose methylprednisolone",
+                "criticality": "critical",
+                "parameters": {
+                  "required_agent": "pulse-dose methylprednisolone",
+                  "evaluation_window_hours": 24,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "contraindication_excuses_trial": false
+                },
+                "chart_fact_key": "ici_toxicity_no_improvement_24h_methylprednisolone",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Immune Checkpoint Inhibitor-Related Toxicities (Proven and/or Medically Necessary) / (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ici_related_toxicities.mn.init.infliximab_step",
+                "criterion_type": "step_therapy",
+                "description": "History of failure, contraindication, or intolerance to infliximab (e.g., Inflectra, Remicade)",
+                "criticality": "critical",
+                "parameters": {
+                  "required_agent": "infliximab",
+                  "example_agents": [
+                    "Inflectra",
+                    "Remicade"
+                  ],
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true
+                },
+                "chart_fact_key": "infliximab_failed_or_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Immune Checkpoint Inhibitor-Related Toxicities (Proven and/or Medically Necessary) / (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "indication_name": "Multiple sclerosis",
+      "reason": "not_medically_necessary",
+      "source": {
+        "page": 4,
+        "section": "Unproven and not medically necessary",
+        "policy": null
+      }
+    },
+    {
+      "indication_name": "Systemic lupus erythematosus",
+      "reason": "not_medically_necessary",
+      "source": {
+        "page": 4,
+        "section": "Unproven and not medically necessary",
+        "policy": null
+      }
+    },
+    {
+      "indication_name": "Uveitis associated with Behcet's disease",
+      "reason": "not_medically_necessary",
+      "source": {
+        "page": 4,
+        "section": "Unproven and not medically necessary",
+        "policy": null
+      }
+    }
+  ],
+  "review": {
+    "reviewer": null,
+    "review_date": null,
+    "confidence": null,
+    "notes": "Manually extracted 2026-12-13 from the UnitedHealthcare Commercial and Individual Exchange Medical Benefit Drug Policy for Orencia IV (2026D0039W; by user request, not run through extract_generic.py). Flags for human review: (1) TIER: for polyarticular JIA, RA and PsA the policy has TWO blocks, 'Orencia is proven for...' (diagnosis + FDA dosing + no combination, 12 months) and 'Orencia is medically necessary for...' (adds the step / prior-immunomodulator / currently-on-Orencia choice and the prescriber specialty). Only the 'medically necessary' blocks are encoded, because the example records only use tier 'medically_necessary' and that block holds the real gating criteria (same choice as the Cimzia/UHC record; please confirm). The three newer indications (chronic GVHD, prophylaxis of acute GVHD, immune checkpoint inhibitor-related toxicities) have ONE block headed 'proven and/or medically necessary', which is encoded in full. The proven-only blocks have no step therapy or specialist requirement. (2) BENEFIT TYPE: 'medical' (title 'Medical Benefit Drug Policy', IV infusion, HCPCS J0129). The policy says self-administered subcutaneous Orencia is obtained under the PHARMACY benefit (not covered by this document), except for UnitedHealthcare of California plans with a delegated provider group. (3) LINE OF BUSINESS: the policy applies to both UnitedHealthcare Commercial and UnitedHealthcare Individual Exchange plans (new 'Application' section, 06/01/2026 template update); the record uses 'commercial' to match the file-naming plan, and Individual Exchange is not modeled separately. (4) INDICATIONS: six covered indications (PJIA, RA, PsA, chronic GVHD, prophylaxis of acute GVHD, immune checkpoint inhibitor-related toxicities). 'Unproven and not medically necessary': multiple sclerosis, systemic lupus erythematosus, uveitis associated with Behcet's disease -- in the top-level exclusions array. (5) ICD-10 CODES ARE BUCKETS, per request. The policy prints ONE combined table of 351 diagnosis codes with no mapping to indications. Each code family was assigned to the indication it names and stored as a range. A script check confirmed every one of the 351 printed codes falls in exactly one bucket. The table is NOT the same as the Cimzia/UHC table: it has no M05.1x (rheumatoid lung disease), M06.2x/M06.3x (bursitis, nodule) or M06.4, so the RA buckets skip those; it has no M08.1 and no aGVHD code. Judgment calls: D89.811-D89.812 (chronic and acute-on-chronic GVHD) were put under chronic GVHD, and T45.1X5A-T45.1X5S (adverse effect of antineoplastic and immunosuppressive drugs) under checkpoint inhibitor-related toxicities, because the policy does not map them; no ICD-10 codes are printed for prophylaxis of acute GVHD. Letter-suffix codes (M05.7A, M05.8A, M06.0A, M06.8A, M08.0A, M08.2A, M08.9A) are included at the end of their ranges in ICD-10 tabular order. Bucket descriptions are short labels written from the PDF's own code descriptions. (6) COMBINATION EXCLUSION (PJIA, RA, PsA): each has its own printed 'e.g.' list (PJIA 7, RA 7, PsA 13 drugs), so list_is_examples_only is true and excluded_classes is 'systemic targeted immunomodulator'; same_indication_scope is true because the policy says 'for treatment of the same indication'. Cimzia appears in these lists (as in the Cigna Orencia Appendix). The two GVHD indications and checkpoint inhibitor toxicities have no combination exclusion; instead GVHD criteria REQUIRE use together with corticosteroids / a calcineurin inhibitor / methotrexate, modeled as attestations (required_concomitant_agents). (7) NO ATTESTATION: unlike the Cimzia/UHC record, this policy has no 'patient unable to self-administer' prescriber attestation. No age criterion is printed for PJIA, RA or PsA, so none was added. Dosing for PJIA/RA/PsA is only 'initiated and titrated according to FDA labeled dosing' with no dose numbers (dose_values_in_policy false); chronic GVHD, prophylaxis of aGVHD and checkpoint toxicities have no dosing criterion. (8) RA STEP WORDING: the policy literally prints 'History of failure intolerance to a 3-month trial of one non-biologic DMARD' (a missing 'or' / slash); copied as printed and read as failure or intolerance. RA and PsA step: ANY of the DMARD / methotrexate trial, a previous systemic targeted immunomodulator FDA-approved for the indication, or currently on Orencia. (9) CONTINUATION: PJIA, RA and PsA continuation requires 'Patient has previously received Orencia injection for intravenous infusion', a documented positive clinical response, dosing per label and no combination. The continuation block for RA starts on page 3. (10) CHRONIC GVHD (corticosteroid intolerance is stored as criterion_type diagnosis because there is no better type; please confirm): initial requires steroid-refractory chronic GVHD AND (receiving Orencia with systemic corticosteroids OR intolerant to systemic corticosteroid therapy); continuation requires a positive response, ongoing chronic GVHD, AND (with corticosteroids OR intolerant OR successfully tapered off corticosteroids). 12 months each. (11) PROPHYLAXIS OF ACUTE GVHD: age at least 2; ANY of (HSCT from a matched donor) or (HSCT from a 1 allele-mismatched unrelated donor); with a calcineurin inhibitor; with methotrexate; 'authorization is for no more than 4 doses'. The first donor bullet says only 'matched donor' (not 'unrelated'); copied literally. There is one initial set with auth_duration_months null, because the limit is 4 DOSES, not a period (kept in the set label). (12) IMMUNE CHECKPOINT INHIBITOR TOXICITIES: ALL of recent checkpoint inhibitor therapy (e.g., Keytruda, Opdivo; 'recently' is not defined), severe (G3) or life-threatening (G4) immunotherapy-related myocarditis/pericarditis/arrhythmias/impaired ventricular function/conduction abnormalities, no improvement within 24 hours of pulse-dose methylprednisolone, and a history of failure, contraindication or intolerance to infliximab; no more than 4 doses (null duration, label only). (13) DURATIONS: all PJIA, RA, PsA and chronic GVHD approvals are 12 months ('no more than 12 months' for PJIA, RA, PsA, recorded as 12). (14) POLICY HISTORY: the 06/01/2026 revision was a template update (adds the Application section, replaces 'targeted immunomodulator' with 'systemic targeted immunomodulator', updates drug example lists for PJIA, RA, PsA). Archived previous versions are 2025D0039V and IEXD0039.11; predecessor_policy_number holds the first. related_policies has the two policy titles printed on page 1; no links were captured, so site_of_care_policy_link is null. (15) New chart_fact_keys: previously_received_orencia_iv, currently_on_orencia, diagnosis_steroid_refractory_chronic_gvhd, concomitant_systemic_corticosteroids, intolerant_to_systemic_corticosteroids, chronic_gvhd_responding_to_therapy, chronic_gvhd_ongoing, successfully_tapered_off_corticosteroids, hsct_matched_donor, hsct_1_allele_mismatched_unrelated_donor, concomitant_calcineurin_inhibitor, concomitant_methotrexate, recent_checkpoint_inhibitor_therapy, diagnosis_severe_ici_cardiac_toxicity, ici_toxicity_no_improvement_24h_methylprednisolone, infliximab_failed_or_contraindicated. New parameter keys not used in earlier records: condition, evaluation_window_hours, formulation, grades, recency; new criterion types vs the Cimzia/UHC record: age_requirement and procedure_requirement (both already used in other example records). (16) Page numbers in source.page are pages of the uploaded 21-page PDF (page where the criterion text begins). Requires human review before activation; not run through verify_record().",
+    "golden_cases_added": 0,
+    "auto_flags": []
+  }
+}

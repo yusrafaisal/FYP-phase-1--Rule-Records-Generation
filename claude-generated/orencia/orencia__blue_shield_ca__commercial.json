@@ -1,0 +1,1143 @@
+{
+  "$schema": "benefitiq/rule_record/v1",
+  "record_id": "orencia__blue_shield_ca__commercial",
+  "status": "draft",
+  "policy_source": {
+    "policy_number": "UNKNOWN",
+    "effective_date": "2026-02-01",
+    "retrieved_date": "2026-12-13",
+    "document_sha256": "ea5ff94c0f0a1e92705cc62e8d801de03349670fdf385995216e28c645b79a96",
+    "pdf_path": "drug-payer_policies/BlueShield/orencia_blueshield.pdf",
+    "payer_name": "Blue Shield of California",
+    "line_of_business": "commercial",
+    "predecessor_policy_number": null,
+    "related_policies": []
+  },
+  "service": {
+    "drug_name": "Orencia",
+    "generic_name": "abatacept",
+    "manufacturer": "Bristol-Myers Squibb",
+    "route": "intravenous_infusion",
+    "hcpcs_codes": [
+      {
+        "code": "J0129",
+        "description": "Injection, abatacept, 10 mg"
+      }
+    ],
+    "admin_cpt_codes": []
+  },
+  "payer": {
+    "payer_id": "blue_shield_ca",
+    "payer_name": "Blue Shield of California",
+    "line_of_business": "commercial",
+    "provider_template_version": "1.0"
+  },
+  "benefit_routing": {
+    "benefit_type": "medical",
+    "applies_to_this_request": true,
+    "routing_notes": "Medical Benefit Drug Policy for abatacept (Orencia IV) -- 250 mg lyophilized powder, single-dose vial, given intravenously. Places of service listed: Office Administration, Home Infusion, Infusion Center Administration, Outpatient Facility Infusion Administration. HCPCS J0129 (10 mg); the policy notes the code may be used for Medicare when administered under the direct supervision of a physician, and not when the drug is self-administered. The policy states the listed conditions require Prior Authorization/Preservice. Provider must submit documentation (chart notes, labs, other clinical information) showing all medical necessity requirements are met. The member's specific benefit may impact drug coverage, and other utilization management processes and/or legal restrictions may take precedence over these clinical criteria. Any condition not listed requires a review to confirm medical necessity; off-label (non-FDA-approved) use is reviewed under California Code of Regulations Title 22, Sections 51303 and 51313. No preferred-site-of-care criteria appear in this PDF.",
+    "site_of_care_policy_link": null,
+    "medicare_advantage_precedence": null
+  },
+  "indications": [
+    {
+      "indication_id": "graft_versus_host_disease",
+      "indication_name": "Graft Versus Host Disease (GVHD)",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "D89.12",
+          "description": "Code as printed in policy (no description printed)"
+        },
+        {
+          "code": "D89.810",
+          "description": "Code as printed in policy (no description printed)"
+        },
+        {
+          "code": "D89.813",
+          "description": "Code as printed in policy (no description printed)"
+        },
+        {
+          "code": "T86.09",
+          "description": "Code as printed in policy (no description printed)"
+        }
+      ],
+      "prescriber_specialties_accepted": [],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Meets medical necessity if all the following are met",
+            "children": [
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Meets ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "group",
+                    "operator": "ALL",
+                    "label": "a. Prophylaxis of acute GVHD, and meets BOTH of the following",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "graft_versus_host_disease.mn.init.prophylaxis_hsct_donor",
+                        "criterion_type": "procedure_requirement",
+                        "description": "Patient is undergoing hematopoietic stem cell transplantation (HSCT) from a matched or 1 allele-mismatched unrelated donor (prophylaxis of acute GVHD)",
+                        "criticality": "critical",
+                        "parameters": {
+                          "indication_use": "prophylaxis of acute GVHD",
+                          "donor_type": "unrelated",
+                          "donor_match": [
+                            "matched",
+                            "1 allele-mismatched"
+                          ],
+                          "coverage_period": "1 month"
+                        },
+                        "chart_fact_key": "hsct_unrelated_donor_matched_or_1_allele_mismatch",
+                        "fhir_resource_hint": "Procedure",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 2,
+                          "section": "Graft Versus Host Disease 1a(i)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "graft_versus_host_disease.mn.init.prophylaxis_combination",
+                        "criterion_type": "attestation",
+                        "description": "Being used in combination with a calcineurin inhibitor and methotrexate",
+                        "criticality": "critical",
+                        "parameters": {
+                          "required_concomitant_agents": [
+                            "calcineurin inhibitor",
+                            "methotrexate"
+                          ]
+                        },
+                        "chart_fact_key": "concomitant_calcineurin_inhibitor_and_methotrexate",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 2,
+                          "section": "Graft Versus Host Disease 1a(ii)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ALL",
+                    "label": "b. Treatment of GVHD with inadequate response to prior GVHD drug",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "graft_versus_host_disease.mn.init.treatment_dx",
+                        "criterion_type": "diagnosis",
+                        "description": "Treatment of graft versus host disease (GVHD)",
+                        "criticality": "critical",
+                        "parameters": {
+                          "indication_use": "treatment of GVHD",
+                          "coverage_period": "yearly, based on continued response to therapy"
+                        },
+                        "chart_fact_key": "diagnosis_gvhd",
+                        "fhir_resource_hint": "Condition",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 2,
+                          "section": "Graft Versus Host Disease 1b",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "graft_versus_host_disease.mn.init.prior_gvhd_drug",
+                        "criterion_type": "step_therapy",
+                        "description": "Inadequate response to at least one prior drug for GVHD (i.e., systemic corticosteroids, immunosuppressants)",
+                        "criticality": "critical",
+                        "parameters": {
+                          "required_prior_agents_count": 1,
+                          "example_agents": [
+                            "systemic corticosteroids",
+                            "immunosuppressants"
+                          ],
+                          "min_trial_days": null,
+                          "at_max_dose_required": false,
+                          "contraindication_excuses_trial": false
+                        },
+                        "chart_fact_key": "prior_gvhd_drug_inadequate_response",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 2,
+                          "section": "Graft Versus Host Disease 1b",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "graft_versus_host_disease.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Covered doses -- prophylaxis of acute GVHD: age 2 to <6 years: up to 15 mg/kg IV the day before transplantation, then 12 mg/kg on Days 5, 14 and 28 after transplant; age 6 years and older: up to 1000 mg IV the day before transplantation, then 1000 mg on Days 5, 14 and 28. Treatment of GVHD: up to 10 mg/kg IV for up to 8 doses over a year",
+                "criticality": "supporting",
+                "parameters": {
+                  "route": "intravenous",
+                  "prophylaxis": {
+                    "age_bands": [
+                      {
+                        "min_age": 2,
+                        "max_age_exclusive": 6,
+                        "age_unit": "years",
+                        "first_dose_mg_per_kg_up_to": 15,
+                        "first_dose_timing": "day before transplantation",
+                        "then_dose_mg_per_kg": 12,
+                        "then_days_after_transplant": [
+                          5,
+                          14,
+                          28
+                        ]
+                      },
+                      {
+                        "min_age": 6,
+                        "age_unit": "years",
+                        "first_dose_mg_up_to": 1000,
+                        "first_dose_timing": "day before transplantation",
+                        "then_dose_mg": 1000,
+                        "then_days_after_transplant": [
+                          5,
+                          14,
+                          28
+                        ]
+                      }
+                    ]
+                  },
+                  "treatment": {
+                    "dose_mg_per_kg_up_to": 10,
+                    "max_doses": 8,
+                    "over": "a year"
+                  }
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Graft Versus Host Disease (Covered Doses)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "polyarticular_jia",
+      "indication_name": "Polyarticular Juvenile Idiopathic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "M08.00-M08.40",
+          "description": "Juvenile arthritis (range as printed in policy)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Meets medical necessity if all the following are met (Initial)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Initial) 1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "DMARD step (one of the following)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "polyarticular_jia.mn.init.dmard_step",
+                    "criterion_type": "step_therapy",
+                    "description": "Inadequate response or intolerable side effect with one disease modifying antirheumatic drug (DMARD)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 1,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_excuses_trial": false
+                    },
+                    "chart_fact_key": "one_dmard_failed",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Polyarticular JIA (Initial) 2",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "polyarticular_jia.mn.init.methotrexate_justification",
+                    "criterion_type": "attestation",
+                    "description": "Has a medical justification why methotrexate cannot be used",
+                    "criticality": "critical",
+                    "parameters": {
+                      "agent": "methotrexate"
+                    },
+                    "chart_fact_key": "unable_to_take_methotrexate",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Polyarticular JIA (Initial) 2",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.antitnf_jak_step",
+                "criterion_type": "step_therapy",
+                "description": "Inadequate response, intolerable side effect or contraindication with at least two of the following: anti-TNFs or JAK inhibitor",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 2,
+                  "candidate_classes": [
+                    "anti-TNFs",
+                    "JAK inhibitor"
+                  ],
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true
+                },
+                "chart_fact_key": "two_antitnf_or_jak_failed",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Initial) 3",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Not being used in combination with other targeted immunomodulators (e.g., anti-TNFs, interleukin inhibitors, JAK inhibitors)",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [],
+                  "excluded_classes": [
+                    "anti-TNFs",
+                    "interleukin inhibitors",
+                    "JAK inhibitors"
+                  ],
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Initial) 4",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Covered doses: a dose given intravenously at weeks 0, 2 and 4, then every 4 weeks thereafter by body weight: <75 kg 10 mg/kg; >=75 kg use adult dosing up to a maximum of 1000 mg",
+                "criticality": "supporting",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    2,
+                    4
+                  ],
+                  "then_every_weeks": 4,
+                  "weight_bands": [
+                    {
+                      "max_weight_kg_exclusive": 75,
+                      "dose_mg_per_kg": 10
+                    },
+                    {
+                      "min_weight_kg": 75,
+                      "rule": "use adult dosing",
+                      "max_dose_mg": 1000
+                    }
+                  ]
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Covered Doses)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Meets medical necessity if all the following are met (Reauthorization)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Patient is responding to therapy",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "polyarticular_jia_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Reauthorization) 1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Effective 4/1 or after: Not being used in combination with other targeted immunomodulators (e.g., anti-TNFs, interleukin inhibitors, JAK inhibitors)",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [],
+                  "excluded_classes": [
+                    "anti-TNFs",
+                    "interleukin inhibitors",
+                    "JAK inhibitors"
+                  ],
+                  "same_indication_scope": false,
+                  "effective_from": "4/1 (year not printed in policy)"
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Reauthorization) 2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.dose_max",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Dose does not exceed the FDA-approved maximum",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "dosing_within_fda_max",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Reauthorization) 3",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Covered doses: a dose given intravenously at weeks 0, 2 and 4, then every 4 weeks thereafter by body weight: <75 kg 10 mg/kg; >=75 kg use adult dosing up to a maximum of 1000 mg",
+                "criticality": "supporting",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    2,
+                    4
+                  ],
+                  "then_every_weeks": 4,
+                  "weight_bands": [
+                    {
+                      "max_weight_kg_exclusive": 75,
+                      "dose_mg_per_kg": 10
+                    },
+                    {
+                      "min_weight_kg": 75,
+                      "rule": "use adult dosing",
+                      "max_dose_mg": 1000
+                    }
+                  ]
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular JIA (Covered Doses)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "psoriatic_arthritis",
+      "indication_name": "Psoriatic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "L40.50-L40.59",
+          "description": "Arthropathic psoriasis (range as printed in policy)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Meets medical necessity if all the following are met (Initial)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Initial) 1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "DMARD step (one of the following)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.mn.init.dmard_step",
+                    "criterion_type": "step_therapy",
+                    "description": "Inadequate response or intolerable side effect with one disease modifying antirheumatic drug (DMARD)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 1,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_excuses_trial": false
+                    },
+                    "chart_fact_key": "one_dmard_failed",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Psoriatic Arthritis (Initial) 2",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.mn.init.dmard_medical_reason",
+                    "criterion_type": "attestation",
+                    "description": "Has a medical reason why methotrexate, sulfasalazine, and leflunomide cannot be used",
+                    "criticality": "critical",
+                    "parameters": {
+                      "agents": [
+                        "methotrexate",
+                        "sulfasalazine",
+                        "leflunomide"
+                      ]
+                    },
+                    "chart_fact_key": "medical_reason_no_mtx_ssz_lef",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Psoriatic Arthritis (Initial) 2",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Not being used in combination with other targeted immunomodulators (e.g., anti-TNFs, interleukin inhibitors, JAK inhibitors, Otezla)",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Otezla"
+                  ],
+                  "excluded_classes": [
+                    "anti-TNFs",
+                    "interleukin inhibitors",
+                    "JAK inhibitors"
+                  ],
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Initial) 3",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.preferred_infliximab_step",
+                "criterion_type": "step_therapy",
+                "description": "Inadequate response or intolerable side effect with preferred infliximab (e.g., Avsola, Inflectra or Renflexis), or contraindication to all infliximab products",
+                "criticality": "critical",
+                "parameters": {
+                  "required_agent": "preferred infliximab",
+                  "example_agents": [
+                    "Avsola",
+                    "Inflectra",
+                    "Renflexis"
+                  ],
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "contraindication_excuses_trial": true,
+                  "contraindication_scope": "all infliximab products"
+                },
+                "chart_fact_key": "preferred_infliximab_failed_or_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Initial) 4",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Covered doses: a dose given intravenously at weeks 0, 2 and 4, then every 4 weeks thereafter by body weight: <60 kg 500 mg (2 vials); 60 to 100 kg 750 mg (3 vials); >100 kg 1000 mg (4 vials)",
+                "criticality": "supporting",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    2,
+                    4
+                  ],
+                  "then_every_weeks": 4,
+                  "weight_bands": [
+                    {
+                      "max_weight_kg_exclusive": 60,
+                      "dose_mg": 500,
+                      "vials": 2
+                    },
+                    {
+                      "min_weight_kg": 60,
+                      "max_weight_kg": 100,
+                      "dose_mg": 750,
+                      "vials": 3
+                    },
+                    {
+                      "min_weight_kg_exclusive": 100,
+                      "dose_mg": 1000,
+                      "vials": 4
+                    }
+                  ]
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Covered Doses)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Meets medical necessity if all the following are met (Reauthorization)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Patient is responding to therapy",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "psoriatic_arthritis_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Reauthorization) 1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Effective 4/1 or after: Not being used in combination with other targeted immunomodulators (e.g., anti-TNFs, interleukin inhibitors, JAK inhibitors, Otezla)",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Otezla"
+                  ],
+                  "excluded_classes": [
+                    "anti-TNFs",
+                    "interleukin inhibitors",
+                    "JAK inhibitors"
+                  ],
+                  "same_indication_scope": false,
+                  "effective_from": "4/1 (year not printed in policy)"
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Reauthorization) 2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.dose_max",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Dose does not exceed the FDA-approved maximum",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "dosing_within_fda_max",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Reauthorization) 3",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Covered doses: a dose given intravenously at weeks 0, 2 and 4, then every 4 weeks thereafter by body weight: <60 kg 500 mg (2 vials); 60 to 100 kg 750 mg (3 vials); >100 kg 1000 mg (4 vials)",
+                "criticality": "supporting",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    2,
+                    4
+                  ],
+                  "then_every_weeks": 4,
+                  "weight_bands": [
+                    {
+                      "max_weight_kg_exclusive": 60,
+                      "dose_mg": 500,
+                      "vials": 2
+                    },
+                    {
+                      "min_weight_kg": 60,
+                      "max_weight_kg": 100,
+                      "dose_mg": 750,
+                      "vials": 3
+                    },
+                    {
+                      "min_weight_kg_exclusive": 100,
+                      "dose_mg": 1000,
+                      "vials": 4
+                    }
+                  ]
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Covered Doses)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "rheumatoid_arthritis",
+      "indication_name": "Rheumatoid Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "M05.XXX",
+          "description": "Rheumatoid arthritis with rheumatoid factor (X=0-9, as printed in policy)"
+        },
+        {
+          "code": "M06.0XX",
+          "description": "Rheumatoid arthritis without rheumatoid factor (X=0-9, as printed in policy)"
+        },
+        {
+          "code": "M06.2XX",
+          "description": "Rheumatoid bursitis (X=0-9, as printed in policy)"
+        },
+        {
+          "code": "M06.3XX",
+          "description": "Rheumatoid nodule (X=0-9, as printed in policy)"
+        },
+        {
+          "code": "M06.8XX",
+          "description": "Other specified rheumatoid arthritis (X=0-9, as printed in policy)"
+        },
+        {
+          "code": "M06.9",
+          "description": "Rheumatoid arthritis, unspecified (as printed in policy)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Meets medical necessity if all the following are met (Initial)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Initial) 1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Not being used in combination with other targeted immunomodulators (e.g., anti-TNFs, IL-6 inhibitors, JAK inhibitors)",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [],
+                  "excluded_classes": [
+                    "anti-TNFs",
+                    "IL-6 inhibitors",
+                    "JAK inhibitors"
+                  ],
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Initial) 2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.methotrexate_step",
+                "criterion_type": "step_therapy",
+                "description": "Inadequate response, intolerable side effect, or contraindication to methotrexate",
+                "criticality": "critical",
+                "parameters": {
+                  "required_agent": "methotrexate",
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true
+                },
+                "chart_fact_key": "methotrexate_failed_or_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Initial) 3",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.preferred_infliximab_step",
+                "criterion_type": "step_therapy",
+                "description": "Inadequate response or intolerable side effect with preferred infliximab (e.g., Avsola, Inflectra or Renflexis), or contraindication to all infliximab products",
+                "criticality": "critical",
+                "parameters": {
+                  "required_agent": "preferred infliximab",
+                  "example_agents": [
+                    "Avsola",
+                    "Inflectra",
+                    "Renflexis"
+                  ],
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "contraindication_excuses_trial": true,
+                  "contraindication_scope": "all infliximab products"
+                },
+                "chart_fact_key": "preferred_infliximab_failed_or_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Initial) 4",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Covered doses: a dose given intravenously at weeks 0, 2 and 4, then every 4 weeks thereafter by body weight: <60 kg 500 mg (2 vials); 60 to 100 kg 750 mg (3 vials); >100 kg 1000 mg (4 vials)",
+                "criticality": "supporting",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    2,
+                    4
+                  ],
+                  "then_every_weeks": 4,
+                  "weight_bands": [
+                    {
+                      "max_weight_kg_exclusive": 60,
+                      "dose_mg": 500,
+                      "vials": 2
+                    },
+                    {
+                      "min_weight_kg": 60,
+                      "max_weight_kg": 100,
+                      "dose_mg": 750,
+                      "vials": 3
+                    },
+                    {
+                      "min_weight_kg_exclusive": 100,
+                      "dose_mg": 1000,
+                      "vials": 4
+                    }
+                  ]
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Covered Doses)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Meets medical necessity if all the following are met (Reauthorization)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Patient is responding to therapy",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "rheumatoid_arthritis_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Reauthorization) 1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Effective 4/1 or after: Not being used in combination with other targeted immunomodulators (e.g., anti-TNFs, IL-6 inhibitors, JAK inhibitors)",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [],
+                  "excluded_classes": [
+                    "anti-TNFs",
+                    "IL-6 inhibitors",
+                    "JAK inhibitors"
+                  ],
+                  "same_indication_scope": false,
+                  "effective_from": "4/1 (year not printed in policy)"
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Reauthorization) 2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.dose_max",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Dose does not exceed the FDA-approved maximum",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "dosing_within_fda_max",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Reauthorization) 3",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Covered doses: a dose given intravenously at weeks 0, 2 and 4, then every 4 weeks thereafter by body weight: <60 kg 500 mg (2 vials); 60 to 100 kg 750 mg (3 vials); >100 kg 1000 mg (4 vials)",
+                "criticality": "supporting",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    2,
+                    4
+                  ],
+                  "then_every_weeks": 4,
+                  "weight_bands": [
+                    {
+                      "max_weight_kg_exclusive": 60,
+                      "dose_mg": 500,
+                      "vials": 2
+                    },
+                    {
+                      "min_weight_kg": 60,
+                      "max_weight_kg": 100,
+                      "dose_mg": 750,
+                      "vials": 3
+                    },
+                    {
+                      "min_weight_kg_exclusive": 100,
+                      "dose_mg": 1000,
+                      "vials": 4
+                    }
+                  ]
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Covered Doses)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exclusions": [],
+  "review": {
+    "reviewer": null,
+    "review_date": null,
+    "confidence": null,
+    "notes": "Manually extracted 2026-12-13 from the Blue Shield of California Promise Health Plan policy 'abatacept (Orencia IV)' (by user request, not run through extract_generic.py). Flags for human review: (1) LINE OF BUSINESS IS UNCONFIRMED. Same situation as the Cimzia/Blue Shield record: the PDF header says 'Blue Shield of California Promise Health Plan' (a Medi-Cal / Medicaid managed-care plan per Blue Shield's website) and cites California Code of Regulations Title 22 sections 51303/51313, and never states a line of business. 'commercial' is used only to match the project's file-naming plan; this is very likely a MEDICAID policy. If changed, update record_id, policy_source.line_of_business and payer.line_of_business together. (2) No policy number is printed -- policy_number is 'UNKNOWN'. (3) Scope: the title is 'abatacept (Orencia IV)'; only the 250 mg lyophilized-powder single-dose vial given intravenously under the medical benefit (HCPCS J0129, per 10 mg) is covered. The subcutaneous Orencia is not mentioned and no companion policy is named, so related_policies is empty. (4) The PDF lists FOUR indications (graft versus host disease, polyarticular JIA, psoriatic arthritis, rheumatoid arthritis); all four are captured, not only the rheumatoid-arthritis-type ones. (5) GVHD STRUCTURE: the policy has one 'Meets ONE of' block with no Initial/Reauthorization split, so there is one initial criteria set (an ANY of prophylaxis of acute GVHD vs treatment of GVHD) and NO continuation set. The two uses have different coverage periods (prophylaxis 1 month; treatment yearly based on continued response), so auth_duration_months is null and each period is in the parameters.coverage_period of the branch's first criterion. Please confirm how you want this modeled (e.g., two separate criteria sets). The prophylaxis requirement 'used in combination with a calcineurin inhibitor and methotrexate' is a REQUIRED combination, modeled as an attestation (new chart_fact_key concomitant_calcineurin_inhibitor_and_methotrexate). GVHD has no prescriber requirement, so prescriber_specialties_accepted is empty. The four GVHD ICD-10 codes (D89.12, D89.810, D89.813, T86.09) are kept as printed with no description, because the PDF prints none. (6) 'EFFECTIVE 4/1 OR AFTER': in each Reauthorization block, criterion 2 (no combination with other targeted immunomodulators) is prefixed 'Effective 4/1 or after:'. The year is not printed. It is kept as a normal criterion with parameters.effective_from set to '4/1 (year not printed in policy)'; the policy effective date is 02/01/2026 and the last annual review was 4Q2025, but whether 4/1 means 4/1/2026 was not assumed. Please confirm whether the matcher should apply it now. (7) COMBINATION EXCLUSION: the policy names only classes, so excluded_drugs is [] and the classes are in excluded_classes -- except Psoriatic Arthritis, which also names the drug Otezla (excluded_drugs ['Otezla']). An empty excluded_drugs list must NOT be treated as 'nothing to exclude'. Class wording differs per indication and was kept as printed (pJIA and PsA: anti-TNFs, interleukin inhibitors, JAK inhibitors; RA: anti-TNFs, IL-6 inhibitors, JAK inhibitors). same_indication_scope is false (judgment call, as in the Cimzia/Blue Shield record). The pJIA Initial criterion says 'a targeted immunomodulator' while Reauthorization says 'other targeted immunomodulators'; treated as the same rule. (8) pJIA STEP 3: 'at least two of the following: anti-TNFs or JAK inhibitor' is ambiguous (two agents from the combined group, or two classes?). It is modeled as required_prior_agents_count 2 with candidate_classes ['anti-TNFs','JAK inhibitor'], copying the wording; please confirm the intended reading. pJIA step 2 is an ANY of one DMARD failed vs a medical justification why methotrexate cannot be used. (9) PsA step 2 is an ANY of one DMARD failed vs a medical reason why methotrexate, sulfasalazine AND leflunomide cannot be used. RA step 3 is 'inadequate response, intolerable side effect, or contraindication to methotrexate'. The 'preferred infliximab (Avsola, Inflectra, Renflexis)' step appears for PsA and RA only (not pJIA or GVHD). (10) DOSING: 'Dose does not exceed the FDA-approved maximum' is a numbered Reauthorization criterion (critical, chart_fact_key dosing_within_fda_max). The 'Covered Doses' sections are not numbered criteria, so those dosing nodes are 'supporting' and appear in both phases (same convention as the Cimzia/Blue Shield record). Doses: pJIA <75 kg 10 mg/kg, >=75 kg adult dosing up to 1000 mg; PsA and RA <60 kg 500 mg (2 vials), 60 to 100 kg 750 mg (3), >100 kg 1000 mg (4); all given at weeks 0, 2, 4 then every 4 weeks. GVHD doses are by age (2 to <6 years vs 6 years and older) and are stored in the dosing parameters. (11) DURATIONS: pJIA, PsA and RA print one 'Coverage Period: Yearly, based on continued response to therapy' after both Initial and Reauthorization, so 12 months is used for both phases. (12) No age requirement and no explicit diagnosis criterion are printed for pJIA, PsA or RA, so none were added; the condition heading is the diagnosis. 'Any condition not listed requires review' is general text, not an exclusion, so exclusions is empty. (13) ICD-10 codes are kept as printed (ranges / X patterns): pJIA M08.00-M08.40; PsA L40.50-L40.59; RA (X=0-9) M05.XXX, M06.0XX, M06.2XX, M06.3XX, M06.8XX, M06.9. Short labels were added from the code families. (14) Review history printed: Date of Last Annual Review 4Q2025; 'No clinical changes following annual review'. (15) New parameter fields not used in the earlier records: agent, candidate_classes, coverage_period, donor_match, donor_type, effective_from, indication_use, prophylaxis, required_concomitant_agents, then_every_weeks, treatment (plus nested age_bands / weight_bands detail inside the dosing parameters). New chart_fact_keys: hsct_unrelated_donor_matched_or_1_allele_mismatch, concomitant_calcineurin_inhibitor_and_methotrexate, diagnosis_gvhd, prior_gvhd_drug_inadequate_response, two_antitnf_or_jak_failed. No new criterion types or FHIR hints. (16) Page numbers in source.page are pages of the uploaded 5-page PDF (page where the criterion text begins). Second-pass recheck performed 2026-12-13 against the full PDF text: every numbered/lettered criterion, covered dose, coverage period and ICD-10 entry in all four indications was confirmed present (counts matched: 3 rheumatologist prescriber, 3 responding-to-therapy, 3 FDA-maximum-dose, 3 'Effective 4/1 or after' combination rules, 2 indications with the preferred-infliximab step); the Otezla drug name appears only in PsA; the 12-month and 1-month coverage periods were rechecked. One fix: the GVHD prophylaxis HSCT-donor criterion page citation was corrected from page 1 to page 2 (its text begins on page 2). Requires human review before activation; not run through verify_record().",
+    "golden_cases_added": 0,
+    "auto_flags": []
+  }
+}

@@ -1,0 +1,2284 @@
+{
+  "$schema": "benefitiq/rule_record/v1",
+  "record_id": "orencia__cigna__commercial",
+  "status": "draft",
+  "policy_source": {
+    "policy_number": "IP0664",
+    "effective_date": "2026-05-01",
+    "retrieved_date": "2026-12-13",
+    "document_sha256": "6f94efde1c2f60e0eabf6bac30577017592cfdb6137d86d5fcb2f87239602d19",
+    "pdf_path": "drug-payer_policies/Cigna/orencia_cigna.pdf",
+    "payer_name": "Cigna",
+    "line_of_business": "commercial",
+    "predecessor_policy_number": null,
+    "related_policies": [
+      "PSM006 - Inflammatory Conditions - Orencia Intravenous Preferred Specialty Management Policy for Employer Plans: Standard/Performance, Value/Advantage, Total Savings Prescription Drug Lists",
+      "PSM010 - Inflammatory Conditions - Orencia Intravenous Preferred Specialty Management Policy for Individual and Family Plans",
+      "PSM018 - Inflammatory Conditions - Orencia Intravenous Preferred Specialty Management Policy for Legacy Prescription Drug Lists"
+    ]
+  },
+  "service": {
+    "drug_name": "Orencia",
+    "generic_name": "abatacept",
+    "manufacturer": "Bristol-Myers Squibb",
+    "route": "intravenous_infusion",
+    "hcpcs_codes": [
+      {
+        "code": "J0129",
+        "description": "Injection, abatacept, 10 mg"
+      }
+    ],
+    "admin_cpt_codes": []
+  },
+  "payer": {
+    "payer_id": "cigna",
+    "payer_name": "Cigna",
+    "line_of_business": "commercial",
+    "provider_template_version": "1.0"
+  },
+  "benefit_routing": {
+    "benefit_type": "medical",
+    "applies_to_this_request": true,
+    "routing_notes": "Benefit type is INFERRED (see review notes 1): the PDF does not say pharmacy or medical, but it is the Orencia INTRAVENOUS infusion policy and prints HCPCS J0129 (note: 'Code may be used for Medicare when drug administered under direct supervision of a physician, not for use when drug is self-administered'). The Overview says Orencia is also available as a subcutaneous prefilled syringe; this policy covers the intravenous product, although patients currently receiving Orencia IV or subcutaneous are counted for the continuation criteria. Policy states 'Prior Authorization is required for benefit coverage of Orencia intravenous' and 'In cases where the approval is authorized in months, 1 month is equal to 30 days'. Initial approval requires prescribing by or in consultation with a physician who specializes in the condition being treated (represented by per-indication prescriber_specialty criteria). The policy also says this product requires the use of preferred products before approval, per Cigna's Preferred Specialty Management policies PSM006 / PSM010 / PSM018 (not part of this document; see related_policies). Extended approvals are allowed if the patient continues to meet the Criteria and Dosing; requests for doses outside the policy are handled case-by-case by a Medical Director or Pharmacist. Instructions for Use: the member's benefit plan document always supersedes the coverage policy, and in certain markets delegated vendor guidelines may be used to support medical necessity.",
+    "site_of_care_policy_link": null,
+    "medicare_advantage_precedence": null
+  },
+  "indications": [
+    {
+      "indication_id": "gvhd_prevention",
+      "indication_name": "Graft-Versus-Host Disease (GVHD) -- Prevention of Acute GVHD",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [
+        "oncologist",
+        "hematologist",
+        "transplant center physician"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 2,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "1) Prevention of acute GVHD -- Approve for 4 doses (60 days) if the patient meets ALL of the following (A, B, and C)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "gvhd_prevention.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "Patient is >= 2 years of age",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Graft-Versus-Host Disease -- Prevention / 1A",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "gvhd_prevention.init.prevention_use",
+                "criterion_type": "diagnosis",
+                "description": "Orencia is being used for prevention of acute graft-versus-host disease",
+                "criticality": "critical",
+                "parameters": {
+                  "indication_use": "prevention of acute GVHD"
+                },
+                "chart_fact_key": "gvhd_acute_prevention_use",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Graft-Versus-Host Disease -- Prevention / 1B",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "gvhd_prevention.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "The medication is prescribed by or in consultation with an oncologist, hematologist, or a physician affiliated with a transplant center",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "oncologist",
+                    "hematologist",
+                    "transplant center physician"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Graft-Versus-Host Disease -- Prevention / 1C",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Dosing -- approve if dosing meets ONE of the following (A or B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "gvhd_prevention.init.dose.age_6_plus",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "Patient is >= 6 years of age: approve up to 10 mg/kg to a maximum of 1,000 mg per dose",
+                    "criticality": "critical",
+                    "parameters": {
+                      "regimen": "A",
+                      "route": "intravenous",
+                      "min_age": 6,
+                      "age_unit": "years",
+                      "max_dose_mg_per_kg": 10,
+                      "max_dose_mg": 1000,
+                      "per": "dose"
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Graft-Versus-Host Disease -- Prevention / Dosing (A)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "gvhd_prevention.init.dose.age_2_to_5",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "Patient is >= 2 and < 6 years of age: approve up to 15 mg/kg",
+                    "criticality": "critical",
+                    "parameters": {
+                      "regimen": "B",
+                      "route": "intravenous",
+                      "min_age": 2,
+                      "max_age_exclusive": 6,
+                      "age_unit": "years",
+                      "max_dose_mg_per_kg": 15
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Graft-Versus-Host Disease -- Prevention / Dosing (B)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "gvhd_prevention.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Orencia intravenous for any other use is considered not medically necessary' list (item 2, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Orencia authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Simponi Aria (golimumab IV infusion)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 7,
+                  "section": "Not Medically Necessary (2)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "jia",
+      "indication_name": "Juvenile Idiopathic Arthritis (JIA)",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 6,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "2A) Initial Therapy -- Approve for 6 months if the patient meets ALL of the following (i, ii, and iii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "Patient is > 2 years of age",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years",
+                  "comparison": "greater_than"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "JIA / 2A Initial Therapy (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets ONE of the following conditions (a, b, c, or d)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.init.tried_other_agent",
+                    "criterion_type": "step_therapy",
+                    "description": "Patient has tried one other agent for this condition. Note: a previous trial of one biologic other than the requested drug also counts as a trial of one agent for JIA; a biosimilar of the requested biologic does not count.",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 1,
+                      "example_agents": [
+                        "methotrexate",
+                        "sulfasalazine",
+                        "leflunomide",
+                        "nonsteroidal anti-inflammatory drug (NSAID)"
+                      ],
+                      "prior_biologic_other_than_requested_counts": true,
+                      "biosimilar_of_requested_counts": false,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_excuses_trial": false
+                    },
+                    "chart_fact_key": "jia_one_other_systemic_tried",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / 2A Initial Therapy (ii)(a)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.init.starting_concurrent_dmard",
+                    "criterion_type": "attestation",
+                    "description": "Patient will be starting on therapy concurrently with methotrexate, sulfasalazine, or leflunomide",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_medications": [
+                        "methotrexate",
+                        "sulfasalazine",
+                        "leflunomide"
+                      ]
+                    },
+                    "chart_fact_key": "jia_starting_concurrent_dmard",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / 2A Initial Therapy (ii)(b)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.init.absolute_contraindication",
+                    "criterion_type": "diagnosis",
+                    "description": "Patient has an absolute contraindication to methotrexate, sulfasalazine, or leflunomide",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_medications": [
+                        "methotrexate",
+                        "sulfasalazine",
+                        "leflunomide"
+                      ],
+                      "example_contraindications_methotrexate": [
+                        "pregnancy",
+                        "breast feeding",
+                        "alcoholic liver disease",
+                        "immunodeficiency syndrome",
+                        "blood dyscrasias"
+                      ]
+                    },
+                    "chart_fact_key": "jia_absolute_contraindication_dmard",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / 2A Initial Therapy (ii)(c)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.init.aggressive_disease",
+                    "criterion_type": "attestation",
+                    "description": "Patient has aggressive disease, as determined by the prescriber",
+                    "criticality": "critical",
+                    "parameters": null,
+                    "chart_fact_key": "jia_aggressive_disease_prescriber",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / 2A Initial Therapy (ii)(d)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "The medication is prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "JIA / 2A Initial Therapy (iii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ALL",
+                "label": "Dosing -- approve if BOTH of the following (A and B)",
+                "children": [
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "A) The weight-based dose meets ONE of the following (i, ii, or iii)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "jia.init.dose.band_i",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "10 mg/kg if the patient weighs < 75 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg_per_kg": 10,
+                          "max_weight_kg_exclusive": 75
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 4,
+                          "section": "JIA / Dosing (A)(i)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "jia.init.dose.band_ii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "750 mg if the patient weighs 75 kg to 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 750,
+                          "min_weight_kg": 75,
+                          "max_weight_kg": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 4,
+                          "section": "JIA / Dosing (A)(ii)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "jia.init.dose.band_iii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "1,000 mg if the patient weights > 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 1000,
+                          "min_weight_kg_exclusive": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 4,
+                          "section": "JIA / Dosing (A)(iii)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.init.dose.schedule",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "The dose is administered at Weeks 0, 2, and 4, then every 4 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "component": "schedule",
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        2,
+                        4
+                      ],
+                      "then_every_weeks": 4
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / Dosing (B)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Orencia intravenous for any other use is considered not medically necessary' list (item 2, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Orencia authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Simponi Aria (golimumab IV infusion)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 7,
+                  "section": "Not Medically Necessary (2)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "2B) Patient is Currently Receiving Orencia (Intravenous or Subcutaneous) -- Approve for 1 year if the patient meets BOTH of the following (i and ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.cont.established_on_therapy",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has been established on therapy for at least 6 months. Note: a patient who has received < 6 months of therapy or who is restarting therapy is reviewed under criterion A (Initial Therapy). Applies to Orencia given intravenously or subcutaneously.",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Orencia (abatacept)",
+                  "min_prior_therapy_months": 6,
+                  "formulations_counted": [
+                    "intravenous",
+                    "subcutaneous"
+                  ]
+                },
+                "chart_fact_key": "orencia_prior_therapy_6mo",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "JIA / 2B Currently Receiving Orencia (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets at least ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.cont.response.objective",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "When assessed by at least one objective measure, patient experienced a beneficial clinical response from baseline (prior to initiating the requested drug)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_measures": [
+                        "Physician Global Assessment (MD global)",
+                        "Parent/Patient Global Assessment of Overall Well-Being (PGA)",
+                        "Parent/Patient Global Assessment of Disease Activity (PDA)",
+                        "Juvenile Arthritis Disease Activity Score (JDAS)",
+                        "Clinical Juvenile Arthritis Disease Activity Score (cJDAS)",
+                        "Juvenile Spondyloarthritis Disease Activity Index (JSpADA)",
+                        "serum markers (e.g., C-reactive protein, erythrocyte sedimentation rate)",
+                        "reduced dosage of corticosteroids"
+                      ]
+                    },
+                    "chart_fact_key": "jia_objective_response",
+                    "fhir_resource_hint": "Observation",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / 2B Currently Receiving Orencia (ii)(a)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.cont.response.symptom",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Compared with baseline (prior to initiating the requested drug), patient experienced an improvement in at least one symptom, such as improvement in limitation of motion, less joint pain or tenderness, decreased duration of morning stiffness or fatigue, improved function or activities of daily living",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_symptoms": [
+                        "improvement in limitation of motion",
+                        "less joint pain or tenderness",
+                        "decreased duration of morning stiffness or fatigue",
+                        "improved function or activities of daily living"
+                      ]
+                    },
+                    "chart_fact_key": "jia_symptom_improvement",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / 2B Currently Receiving Orencia (ii)(b)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "group",
+                "operator": "ALL",
+                "label": "Dosing -- approve if BOTH of the following (A and B)",
+                "children": [
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "A) The weight-based dose meets ONE of the following (i, ii, or iii)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "jia.cont.dose.band_i",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "10 mg/kg if the patient weighs < 75 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg_per_kg": 10,
+                          "max_weight_kg_exclusive": 75
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 4,
+                          "section": "JIA / Dosing (A)(i)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "jia.cont.dose.band_ii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "750 mg if the patient weighs 75 kg to 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 750,
+                          "min_weight_kg": 75,
+                          "max_weight_kg": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 4,
+                          "section": "JIA / Dosing (A)(ii)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "jia.cont.dose.band_iii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "1,000 mg if the patient weights > 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 1000,
+                          "min_weight_kg_exclusive": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 4,
+                          "section": "JIA / Dosing (A)(iii)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.cont.dose.schedule",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "The dose is administered at Weeks 0, 2, and 4, then every 4 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "component": "schedule",
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        2,
+                        4
+                      ],
+                      "then_every_weeks": 4
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / Dosing (B)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Orencia intravenous for any other use is considered not medically necessary' list (item 2, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Orencia authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Simponi Aria (golimumab IV infusion)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 7,
+                  "section": "Not Medically Necessary (2)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "psoriatic_arthritis",
+      "indication_name": "Psoriatic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [
+        "rheumatologist",
+        "dermatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 6,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "3A) Initial Therapy -- Approve for 6 months if the patient meets BOTH of the following (i and ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "Patient is > 18 years of age",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years",
+                  "comparison": "greater_than"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Psoriatic Arthritis / 3A Initial Therapy (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "The medication is prescribed by or in consultation with a rheumatologist or a dermatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist",
+                    "dermatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Psoriatic Arthritis / 3A Initial Therapy (ii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ALL",
+                "label": "Dosing -- approve if BOTH of the following (A and B)",
+                "children": [
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "A) The dose is based on the patient's weight and meets ONE of the following (i, ii, or iii)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "psoriatic_arthritis.init.dose.band_i",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "500 mg if the patient weighs < 60 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 500,
+                          "max_weight_kg_exclusive": 60
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Psoriatic Arthritis / Dosing (A)(i)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "psoriatic_arthritis.init.dose.band_ii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "750 mg if the patient weighs 60 kg to 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 750,
+                          "min_weight_kg": 60,
+                          "max_weight_kg": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Psoriatic Arthritis / Dosing (A)(ii)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "psoriatic_arthritis.init.dose.band_iii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "1,000 mg if the patient weighs > 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 1000,
+                          "min_weight_kg_exclusive": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Psoriatic Arthritis / Dosing (A)(iii)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.init.dose.schedule",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "The dose is administered at Weeks 0, 2, and 4, then every 4 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "component": "schedule",
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        2,
+                        4
+                      ],
+                      "then_every_weeks": 4
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Psoriatic Arthritis / Dosing (B)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Orencia intravenous for any other use is considered not medically necessary' list (item 2, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Orencia authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Simponi Aria (golimumab IV infusion)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 7,
+                  "section": "Not Medically Necessary (2)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "3B) Patient is Currently Receiving Orencia (Intravenous or Subcutaneous) -- Approve for 1 year if the patient meets BOTH of the following (i and ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.cont.established_on_therapy",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has been established on therapy for at least 6 months. Note: a patient who has received < 6 months of therapy or who is restarting therapy is reviewed under criterion A (Initial Therapy). Applies to Orencia given intravenously or subcutaneously.",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Orencia (abatacept)",
+                  "min_prior_therapy_months": 6,
+                  "formulations_counted": [
+                    "intravenous",
+                    "subcutaneous"
+                  ]
+                },
+                "chart_fact_key": "orencia_prior_therapy_6mo",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Psoriatic Arthritis / 3B Currently Receiving Orencia (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets at least ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.response.objective",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "When assessed by at least one objective measure, patient experienced a beneficial clinical response from baseline (prior to initiating the requesting drug)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_measures": [
+                        "Disease Activity Index for Psoriatic Arthritis (DAPSA)",
+                        "Composite Psoriatic Disease Activity Index (CPDAI)",
+                        "Psoriatic Arthritis Disease Activity Score (PsA DAS)",
+                        "Grace Index",
+                        "Leeds Enthesitis Score (LEI)",
+                        "Spondyloarthritis Consortium of Canada (SPARCC) enthesitis score",
+                        "Leeds Dactylitis Instrument Score",
+                        "Minimal Disease Activity (MDA)",
+                        "Psoriatic Arthritis Impact of Disease (PsAID-12)",
+                        "serum markers (e.g., C-reactive protein, erythrocyte sedimentation rate)"
+                      ]
+                    },
+                    "chart_fact_key": "psoriatic_arthritis_objective_response",
+                    "fhir_resource_hint": "Observation",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Psoriatic Arthritis / 3B Currently Receiving Orencia (ii)(a)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.response.symptom",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Compared with baseline (prior to initiating the requested drug), patient experienced an improvement in at least one symptom, such as less joint pain, morning stiffness, or fatigue; improved function or activities of daily living; decreased soft tissue swelling in joints or tendon sheaths",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_symptoms": [
+                        "less joint pain",
+                        "less morning stiffness",
+                        "less fatigue",
+                        "improved function or activities of daily living",
+                        "decreased soft tissue swelling in joints or tendon sheaths"
+                      ]
+                    },
+                    "chart_fact_key": "psoriatic_arthritis_symptom_improvement",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Psoriatic Arthritis / 3B Currently Receiving Orencia (ii)(b)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "group",
+                "operator": "ALL",
+                "label": "Dosing -- approve if BOTH of the following (A and B)",
+                "children": [
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "A) The dose is based on the patient's weight and meets ONE of the following (i, ii, or iii)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "psoriatic_arthritis.cont.dose.band_i",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "500 mg if the patient weighs < 60 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 500,
+                          "max_weight_kg_exclusive": 60
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Psoriatic Arthritis / Dosing (A)(i)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "psoriatic_arthritis.cont.dose.band_ii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "750 mg if the patient weighs 60 kg to 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 750,
+                          "min_weight_kg": 60,
+                          "max_weight_kg": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Psoriatic Arthritis / Dosing (A)(ii)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "psoriatic_arthritis.cont.dose.band_iii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "1,000 mg if the patient weighs > 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 1000,
+                          "min_weight_kg_exclusive": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Psoriatic Arthritis / Dosing (A)(iii)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.dose.schedule",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "The dose is administered at Weeks 0, 2, and 4, then every 4 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "component": "schedule",
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        2,
+                        4
+                      ],
+                      "then_every_weeks": 4
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Psoriatic Arthritis / Dosing (B)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Orencia intravenous for any other use is considered not medically necessary' list (item 2, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Orencia authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Simponi Aria (golimumab IV infusion)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 7,
+                  "section": "Not Medically Necessary (2)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "rheumatoid_arthritis",
+      "indication_name": "Rheumatoid Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 6,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "4A) Initial Therapy -- Approve for 6 months if the patient meets ALL of the following (i, ii, and iii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "Patient is > 18 years of age",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years",
+                  "comparison": "greater_than"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / 4A Initial Therapy (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.csdmard_trial",
+                "criterion_type": "step_therapy",
+                "description": "Patient has tried ONE conventional synthetic disease-modifying antirheumatic drug (DMARD) for at least 3 months. Note: an exception can be made if the patient has already had a 3-month trial of at least one biologic other than the requested drug (a biosimilar of the requested biologic does not count); a patient who has already tried a biologic is not required to 'step back' and try a conventional synthetic DMARD.",
+                "criticality": "critical",
+                "parameters": {
+                  "min_trial_days": 90,
+                  "required_prior_agents_count": 1,
+                  "example_agents": [
+                    "methotrexate (oral or injectable)",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "step_exceptions": [
+                    "3-month trial of at least one biologic other than the requested drug"
+                  ],
+                  "biosimilar_of_requested_counts": false,
+                  "at_max_dose_required": false,
+                  "contraindication_excuses_trial": false
+                },
+                "chart_fact_key": "csdmard_trial_3mo",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / 4A Initial Therapy (ii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "The medication is prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / 4A Initial Therapy (iii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ALL",
+                "label": "Dosing -- approve if BOTH of the following (A and B)",
+                "children": [
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "A) The dose is based on the patient's weight and meets ONE of the following (i, ii, or iii)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.init.dose.band_i",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "500 mg if the patient weighs < 60 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 500,
+                          "max_weight_kg_exclusive": 60
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 6,
+                          "section": "Rheumatoid Arthritis / Dosing (A)(i)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.init.dose.band_ii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "750 mg if the patient weighs 60 kg to 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 750,
+                          "min_weight_kg": 60,
+                          "max_weight_kg": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 6,
+                          "section": "Rheumatoid Arthritis / Dosing (A)(ii)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.init.dose.band_iii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "1,000 mg if the patient weighs > 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 1000,
+                          "min_weight_kg_exclusive": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 6,
+                          "section": "Rheumatoid Arthritis / Dosing (A)(iii)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.init.dose.schedule",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "The dose is administered at Weeks 0, 2, and 4, then every 4 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "component": "schedule",
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        2,
+                        4
+                      ],
+                      "then_every_weeks": 4
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 6,
+                      "section": "Rheumatoid Arthritis / Dosing (B)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Orencia intravenous for any other use is considered not medically necessary' list (item 2, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Orencia authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Simponi Aria (golimumab IV infusion)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 7,
+                  "section": "Not Medically Necessary (2)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "4B) Patient is Currently Receiving Orencia (Intravenous or Subcutaneous) -- Approve for 1 year if the patient meets BOTH of the following (i and ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.established_on_therapy",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has been established on therapy for at least 6 months. Note: a patient who has received < 6 months of therapy or who is restarting therapy is reviewed under criterion A (Initial Therapy). Applies to Orencia given intravenously or subcutaneously.",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Orencia (abatacept)",
+                  "min_prior_therapy_months": 6,
+                  "formulations_counted": [
+                    "intravenous",
+                    "subcutaneous"
+                  ]
+                },
+                "chart_fact_key": "orencia_prior_therapy_6mo",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / 4B Currently Receiving Orencia (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets at least ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.cont.response.objective",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Patient experienced a beneficial clinical response when assessed by at least one objective measure",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_measures": [
+                        "Clinical Disease Activity Index (CDAI)",
+                        "Disease Activity Score (DAS) 28 using ESR or CRP",
+                        "Patient Activity Scale (PAS)-II",
+                        "Rapid Assessment of Patient Index Data 3 (RAPID-3)",
+                        "Simplified Disease Activity Index (SDAI)"
+                      ]
+                    },
+                    "chart_fact_key": "rheumatoid_arthritis_objective_response",
+                    "fhir_resource_hint": "Observation",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Rheumatoid Arthritis / 4B Currently Receiving Orencia (ii)(a)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.cont.response.symptom",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Patient experienced an improvement in at least one symptom, such as decreased joint pain, morning stiffness, or fatigue; improved function or activities of daily living; decreased soft tissue swelling in joints or tendon sheaths",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_symptoms": [
+                        "less joint pain",
+                        "less morning stiffness",
+                        "less fatigue",
+                        "improved function or activities of daily living",
+                        "decreased soft tissue swelling in joints or tendon sheaths"
+                      ]
+                    },
+                    "chart_fact_key": "rheumatoid_arthritis_symptom_improvement",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 6,
+                      "section": "Rheumatoid Arthritis / 4B Currently Receiving Orencia (ii)(b)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "group",
+                "operator": "ALL",
+                "label": "Dosing -- approve if BOTH of the following (A and B)",
+                "children": [
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "A) The dose is based on the patient's weight and meets ONE of the following (i, ii, or iii)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.cont.dose.band_i",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "500 mg if the patient weighs < 60 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 500,
+                          "max_weight_kg_exclusive": 60
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 6,
+                          "section": "Rheumatoid Arthritis / Dosing (A)(i)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.cont.dose.band_ii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "750 mg if the patient weighs 60 kg to 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 750,
+                          "min_weight_kg": 60,
+                          "max_weight_kg": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 6,
+                          "section": "Rheumatoid Arthritis / Dosing (A)(ii)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.cont.dose.band_iii",
+                        "criterion_type": "dosing_per_fda_label",
+                        "description": "1,000 mg if the patient weighs > 100 kg",
+                        "criticality": "critical",
+                        "parameters": {
+                          "component": "weight_based_dose",
+                          "route": "intravenous",
+                          "dose_mg": 1000,
+                          "min_weight_kg_exclusive": 100
+                        },
+                        "chart_fact_key": "dosing_per_fda_label",
+                        "fhir_resource_hint": "MedicationRequest",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 6,
+                          "section": "Rheumatoid Arthritis / Dosing (A)(iii)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.cont.dose.schedule",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "The dose is administered at Weeks 0, 2, and 4, then every 4 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "component": "schedule",
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        2,
+                        4
+                      ],
+                      "then_every_weeks": 4
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 6,
+                      "section": "Rheumatoid Arthritis / Dosing (B)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Orencia intravenous for any other use is considered not medically necessary' list (item 2, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Orencia authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Simponi Aria (golimumab IV infusion)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 7,
+                  "section": "Not Medically Necessary (2)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "chronic_gvhd_treatment",
+      "indication_name": "Chronic Graft-Versus-Host Disease (GVHD) -- Treatment (Other Uses with Supportive Evidence)",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [
+        "oncologist",
+        "hematologist",
+        "transplant center physician"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 6,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "5A) Initial Therapy -- Approve for 6 months if the patient meets ALL of the following (i, ii, and iii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd_treatment.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Patient has chronic graft-versus-host disease",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_chronic_gvhd",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Chronic Graft-Versus-Host Disease -- Treatment / 5A Initial Therapy (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd_treatment.init.systemic_med_tried",
+                "criterion_type": "step_therapy",
+                "description": "Patient has tried at least one systemic medication for graft-versus-host disease",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 1,
+                  "example_agents": [
+                    "systemic corticosteroids (methylprednisolone, prednisone)",
+                    "Jakafi (ruxolitinib)",
+                    "Rezurock (belumosudil)",
+                    "Niktimvo (axatilimab-csfr)",
+                    "cyclosporine",
+                    "tacrolimus",
+                    "mycophenolate mofetil",
+                    "Imbruvica (ibrutinib)",
+                    "imatinib",
+                    "hydroxychloroquine",
+                    "methotrexate",
+                    "Nipent (pentostatin)",
+                    "interleukin-2 (e.g., Proleukin [aldesleukin])",
+                    "sirolimus",
+                    "a rituximab product",
+                    "an etanercept product"
+                  ],
+                  "list_is_examples_only": true,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "contraindication_excuses_trial": false
+                },
+                "chart_fact_key": "gvhd_systemic_medication_tried",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Chronic Graft-Versus-Host Disease -- Treatment / 5A Initial Therapy (ii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd_treatment.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "The medication is prescribed by or in consultation with an oncologist, hematologist, or a physician affiliated with a transplant center",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "oncologist",
+                    "hematologist",
+                    "transplant center physician"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Chronic Graft-Versus-Host Disease -- Treatment / 5A Initial Therapy (iii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd_treatment.init.dose",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Approve up to 10 mg/kg administered intravenously with doses administered at Weeks 0, 2, and 4, then every 4 weeks thereafter",
+                "criticality": "critical",
+                "parameters": {
+                  "route": "intravenous",
+                  "max_dose_mg_per_kg": 10,
+                  "loading_weeks": [
+                    0,
+                    2,
+                    4
+                  ],
+                  "then_every_weeks": 4
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Chronic Graft-Versus-Host Disease -- Treatment / Dosing",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd_treatment.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Orencia intravenous for any other use is considered not medically necessary' list (item 2, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Orencia authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Simponi Aria (golimumab IV infusion)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 7,
+                  "section": "Not Medically Necessary (2)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "5B) Patient has Already Received Orencia Intravenous for Graft-Versus-Host Disease -- Approve for 1 year if the patient meets at least ONE of the following (i or ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd_treatment.cont.already_received",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has already received Orencia intravenous for graft-versus-host disease",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Orencia (abatacept intravenous infusion)",
+                  "for_condition": "graft-versus-host disease"
+                },
+                "chart_fact_key": "orencia_iv_prior_gvhd_therapy",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Chronic Graft-Versus-Host Disease -- Treatment / 5B Already Received Orencia Intravenous",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets at least ONE of the following (i or ii)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "chronic_gvhd_treatment.cont.response.objective",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "When assessed by at least one objective measure, patient experienced a beneficial clinical response from baseline (prior to initiating Orencia Intravenous)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_measures": [
+                        "normalization of liver function tests",
+                        "normalization of red blood cell count",
+                        "normalization of platelet count",
+                        "resolution of fever",
+                        "resolution of rash"
+                      ]
+                    },
+                    "chart_fact_key": "chronic_gvhd_treatment_objective_response",
+                    "fhir_resource_hint": "Observation",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 6,
+                      "section": "Chronic Graft-Versus-Host Disease -- Treatment / 5B (i)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "chronic_gvhd_treatment.cont.response.symptom",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Compared with baseline (prior to initiating Orencia Intravenous), patient experienced an improvement in at least one symptom, such as improvement in skin, oral mucosal, ocular, or gastrointestinal symptoms (e.g., nausea, vomiting, anorexia)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_symptoms": [
+                        "improvement in skin symptoms",
+                        "improvement in oral mucosal symptoms",
+                        "improvement in ocular symptoms",
+                        "improvement in gastrointestinal symptoms (e.g., nausea, vomiting, anorexia)"
+                      ]
+                    },
+                    "chart_fact_key": "chronic_gvhd_treatment_symptom_improvement",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 6,
+                      "section": "Chronic Graft-Versus-Host Disease -- Treatment / 5B (ii)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd_treatment.cont.dose",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Approve up to 10 mg/kg administered intravenously with doses administered at Weeks 0, 2, and 4, then every 4 weeks thereafter",
+                "criticality": "critical",
+                "parameters": {
+                  "route": "intravenous",
+                  "max_dose_mg_per_kg": 10,
+                  "loading_weeks": [
+                    0,
+                    2,
+                    4
+                  ],
+                  "then_every_weeks": 4
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Chronic Graft-Versus-Host Disease -- Treatment / Dosing",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "chronic_gvhd_treatment.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Orencia intravenous for any other use is considered not medically necessary' list (item 2, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Orencia authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Simponi Aria (golimumab IV infusion)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 7,
+                  "section": "Not Medically Necessary (2)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "indication_name": "Ankylosing Spondylitis",
+      "reason": "not_medically_necessary",
+      "source": {
+        "page": 6,
+        "section": "Not Medically Necessary (1)",
+        "policy": null
+      }
+    },
+    {
+      "indication_name": "Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug",
+      "reason": "not_medically_necessary",
+      "source": {
+        "page": 7,
+        "section": "Not Medically Necessary (2)",
+        "policy": null
+      }
+    },
+    {
+      "indication_name": "Inflammatory Bowel Disease (i.e., Crohn's Disease, Ulcerative Colitis)",
+      "reason": "not_medically_necessary",
+      "source": {
+        "page": 7,
+        "section": "Not Medically Necessary (3)",
+        "policy": null
+      }
+    },
+    {
+      "indication_name": "Psoriasis (patients with concomitant plaque psoriasis and psoriatic arthritis may be reviewed under the psoriatic arthritis criteria)",
+      "reason": "not_medically_necessary",
+      "source": {
+        "page": 7,
+        "section": "Not Medically Necessary (4)",
+        "policy": null
+      }
+    }
+  ],
+  "review": {
+    "reviewer": null,
+    "review_date": null,
+    "confidence": null,
+    "notes": "Manually extracted 2026-12-13 from the Cigna Orencia Intravenous Prior Authorization Policy (IP0664; by user request, not run through extract_generic.py). Flags for human review: (1) BENEFIT TYPE IS INFERRED. The PDF never says 'pharmacy' or 'medical'. benefit_type is 'medical' because this is the INTRAVENOUS infusion policy and it prints HCPCS J0129 (medically billed). Please confirm. (2) PREFERRED-PRODUCT STEP NOT CAPTURED. The policy says 'This product also requires the use of preferred products before approval' and refers to the Orencia Intravenous Preferred Specialty Management policies PSM006 (Employer Plans), PSM010 (Individual and Family Plans) and PSM018 (Legacy Prescription Drug Lists). Those step requirements are NOT in this PDF, so they are not in this record; the three policies are listed in related_policies. (3) COMBINATION EXCLUSION: the rule 'no concurrent use with another biologic or targeted synthetic oral small molecule drug' appears ONLY in the 'considered not medically necessary' list (item 2). Following the Cigna Cimzia and Tezspire records, it was added as an explicit combination_exclusion criterion in all 9 criteria sets AND kept in the top-level exclusions array. excluded_drugs holds the 34 Appendix examples (the policy says 'see Appendix for examples', so list_is_examples_only is true; Orencia itself is left out and Cimzia is included, since Cimzia appears in this PDF's Appendix); excluded_classes names the general classes; conventional synthetic DMARDs (methotrexate, leflunomide, hydroxychloroquine, sulfasalazine) are explicitly NOT excluded (parameters.not_excluded). same_indication_scope is false. (4) INDICATIONS: five covered indications -- GVHD prevention (item 1), JIA (2), psoriatic arthritis (3), rheumatoid arthritis (4) and chronic GVHD treatment (item 5, under 'Other Uses with Supportive Evidence', coverage_status 'covered'). Ankylosing spondylitis, inflammatory bowel disease (Crohn's, ulcerative colitis), psoriasis, and concurrent biologic/JAK use are listed as not medically necessary and are in the top-level exclusions array (the psoriasis note says patients with concomitant plaque psoriasis and PsA may be reviewed under the PsA criteria). (5) GVHD PREVENTION has only one criteria set (no continuation): 'Approve for 4 doses'. The policy statement says the approval duration is 60 days (enough for four doses) and that 1 month = 30 days, so auth_duration_months is 2. The older requirements (calcineurin inhibitor plus methotrexate, and matched / 1-allele-mismatched unrelated donor) were REMOVED per the revision table, so they are not criteria; they still appear in the Overview as the FDA-labeled use. (6) AGE WORDING: JIA criterion 2A(i) says 'Patient is > 2 years of age' while the Overview says '>= 2 years'; PsA 3A(i) and RA 4A(i) say '> 18 years of age' while the Overview says 'adults'. The criterion text was followed literally (comparison 'greater_than'); please confirm which is intended. GVHD prevention says '>= 2' (min_age 2, no comparison field). (7) DOSING is a numbered 'Dosing. Approve if dosing meets...' section for every indication, so each indication has a dosing group marked critical. JIA: BOTH of (10 mg/kg if < 75 kg, OR 750 mg for 75 to 100 kg, OR 1,000 mg if > 100 kg) AND (Weeks 0, 2, 4 then every 4 weeks); PsA and RA: BOTH of (500 mg if < 60 kg, OR 750 mg for 60 to 100 kg, OR 1,000 mg if > 100 kg) AND the same schedule; GVHD prevention: ANY of (>= 6 years: up to 10 mg/kg to a maximum of 1,000 mg per dose) or (>= 2 and < 6 years: up to 15 mg/kg); chronic GVHD: up to 10 mg/kg IV at Weeks 0, 2, 4 then every 4 weeks. The JIA 75 kg to 100 kg band and the 60 to 100 kg bands are stored as min and max weight inclusive. Requests for doses outside the policy are 'considered case-by-case by a clinician (Medical Director or Pharmacist)' -- an administrative path, not modeled as a criterion. (8) DURATIONS: initial approvals are 6 months for JIA, PsA, RA and chronic GVHD; 'Currently Receiving' / 'Already Received' approvals are 1 year. 1 month = 30 days, so the 3-month DMARD trial is stored as min_trial_days 90. The continuation criterion for JIA/PsA/RA says the patient must be established on therapy for at least 6 months with Orencia IV or subcutaneous (formulations_counted records both); a patient with < 6 months or restarting is reviewed under Initial Therapy. (9) JIA covers 'JIA regardless of type of onset' (also called Juvenile Rheumatoid Arthritis), so the indication is 'jia', as in the Cigna Cimzia record. The JIA initial header in the source reads 'ALL of the following (i, ii, and ii)' (typo for iii). (10) JIA initial step options a-d are an ANY group; the biologic-counts-as-one-agent and biosimilar-does-not-count notes are in parameters. RA initial step: one conventional synthetic DMARD for at least 3 months, with the biologic-trial exception in parameters.step_exceptions. (11) Chronic GVHD continuation ('Already Received Orencia Intravenous for GVHD') has no minimum-months requirement; it is a 'currently_on_drug' criterion plus an ANY of objective response or symptom improvement. The 'systemic medication' list is examples only. (12) No ICD-10 codes appear in the policy, so icd10_codes is empty for every indication. HCPCS J0129 (per 10 mg) is from the Coding Information table; no admin CPT codes are listed. (13) Effective date uses the header 'Effective Date 05/01/2026'. The revision table prints the change descriptions before the dates and the last row reads '04/02/2026 05/01/2026' (review date then effective date, as in the other Cigna records); the GVHD-prevention requirement removal, 60-day duration, chronic GVHD addition and Appendix updates appear to belong to that last row, but the text extraction does not show row boundaries. (14) The policy says initial approval requires prescribing by or in consultation with a specialist; per-indication specialties are captured (GVHD: oncologist, hematologist, or a physician affiliated with a transplant center, stored as 'transplant center physician'). No prescriber requirement is printed for 'Currently Receiving' approvals. (15) New parameter fields not used in the earlier Cigna records: component, dose_mg_per_kg, max_dose_mg_per_kg, max_dose_mg, per, regimen, route, min/max weight and age keys used for dosing, formulations_counted, for_condition, indication_use, then_every_weeks. New chart_fact_keys: gvhd_acute_prevention_use, diagnosis_chronic_gvhd, gvhd_systemic_medication_tried, orencia_prior_therapy_6mo, orencia_iv_prior_gvhd_therapy, chronic_gvhd_treatment_objective_response, chronic_gvhd_treatment_symptom_improvement. (16) Page numbers in source.page are pages of the uploaded 10-page PDF (page where the criterion text begins). Second-pass recheck performed 2026-12-13 against the full PDF text: every criterion, note, dosing regimen, approval duration, example list and the 34 Appendix drug examples in all 5 indications and the 4 not-medically-necessary items were confirmed present; page citations were rechecked (counts matched: 3 established-on-therapy criteria, 4 initial approvals of 6 months, 4 continuation approvals of 1 year, 4 dosing schedules of Weeks 0, 2, 4 then every 4 weeks, 5 specialist-prescriber requirements). No corrections were needed. Requires human review before activation; not run through verify_record().",
+    "golden_cases_added": 0,
+    "auto_flags": []
+  }
+}

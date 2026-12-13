@@ -1,0 +1,2149 @@
+{
+  "$schema": "benefitiq/rule_record/v1",
+  "record_id": "cimzia__humana__medicare",
+  "status": "draft",
+  "policy_source": {
+    "policy_number": "UNKNOWN",
+    "effective_date": "2026-01-01",
+    "retrieved_date": "2026-12-13",
+    "document_sha256": "e8d2873eb08335f2f7acb6d8c1004a9caa9903a476bb33a9bb8250ea7c69f8e9",
+    "pdf_path": "drug-payer_policies/Humana/cimzia_humana.pdf",
+    "payer_name": "Humana",
+    "line_of_business": "medicare",
+    "predecessor_policy_number": null,
+    "related_policies": []
+  },
+  "service": {
+    "drug_name": "Cimzia",
+    "generic_name": "certolizumab pegol",
+    "manufacturer": "UCB",
+    "route": "subcutaneous_injection",
+    "hcpcs_codes": [],
+    "admin_cpt_codes": []
+  },
+  "payer": {
+    "payer_id": "humana",
+    "payer_name": "Humana",
+    "line_of_business": "medicare",
+    "provider_template_version": "1.0"
+  },
+  "benefit_routing": {
+    "benefit_type": "pharmacy",
+    "applies_to_this_request": true,
+    "routing_notes": "Document header explicitly labels this a 'Pharmacy Coverage Policy' (Medicare, Prior Authorization). Products Affected: Cimzia Starter Kit subcutaneous syringe kit, Cimzia subcutaneous syringe kit, Cimzia Powder for Reconstitution subcutaneous kit. Despite the pharmacy label, six of seven indications have separate 'For Part D requests' and 'For Part B requests' prior-therapy rules (Part D = pharmacy benefit, Part B = medical benefit); the Part B branch lets providers who bill medically use Remicade/Inflectra/Infliximab, Simponi Aria, ustekinumab, or Tremfya as the prior therapy. For medically billed requests the document redirects providers to Humana's Preauthorization and Notification List (www.humana.com/PAL) for medical/procedural coding -- no HCPCS or CPT code is printed in this document itself, so hcpcs_codes/admin_cpt_codes are left empty.",
+    "site_of_care_policy_link": null,
+    "medicare_advantage_precedence": "This is itself a Medicare line-of-business policy (Policy Type: Prior Authorization). Disclaimer section notes state/federal law and CMS coverage determinations (NCD/LMRP/LCD) take precedence over this clinical policy, and that Medicare/Medicaid member coverage may differ based on applicable CMS coverage statements."
+  },
+  "indications": [
+    {
+      "indication_id": "crohns_disease",
+      "indication_name": "Crohn's Disease",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "crohns_disease.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member has a diagnosis of moderately to severely active Crohn's disease",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_crohns_disease",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Crohn's Disease / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "crohns_disease.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Crohn's Disease / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "crohns_disease.init.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek); Skyrizi; Rinvoq; Tremfya",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                        "Skyrizi",
+                        "Rinvoq",
+                        "Tremfya"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 1,
+                      "section": "Crohn's Disease / Criteria #3",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "crohns_disease.init.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 1,
+                          "section": "Crohn's Disease / Criteria #3",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "group",
+                        "operator": "ALL",
+                        "label": "Part B prior-therapy requirement (ALL of the following)",
+                        "children": [
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "crohns_disease.init.part_b_infliximab",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "Remicade",
+                                "Inflectra",
+                                "Infliximab"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_infliximab_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 1,
+                              "section": "Crohn's Disease / Criteria #3",
+                              "policy": null
+                            }
+                          },
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "crohns_disease.init.part_b_ustekinumab_or_tremfya",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek), Tremfya",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                                "Tremfya"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_ustekinumab_or_tremfya_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 1,
+                              "section": "Crohn's Disease / Criteria #3",
+                              "policy": null
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "crohns_disease.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member has a diagnosis of moderately to severely active Crohn's disease",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_crohns_disease",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Crohn's Disease / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "crohns_disease.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Crohn's Disease / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "crohns_disease.cont.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek); Skyrizi; Rinvoq; Tremfya",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                        "Skyrizi",
+                        "Rinvoq",
+                        "Tremfya"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 1,
+                      "section": "Crohn's Disease / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "crohns_disease.cont.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 1,
+                          "section": "Crohn's Disease / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "group",
+                        "operator": "ALL",
+                        "label": "Part B prior-therapy requirement (ALL of the following)",
+                        "children": [
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "crohns_disease.cont.part_b_infliximab",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "Remicade",
+                                "Inflectra",
+                                "Infliximab"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_infliximab_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 1,
+                              "section": "Crohn's Disease / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                              "policy": null
+                            }
+                          },
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "crohns_disease.cont.part_b_ustekinumab_or_tremfya",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek), Tremfya",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                                "Tremfya"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_ustekinumab_or_tremfya_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 1,
+                              "section": "Crohn's Disease / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                              "policy": null
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "psoriatic_arthritis",
+      "indication_name": "Psoriatic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active psoriatic arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_psoriatic_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Psoriatic Arthritis / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Psoriatic Arthritis / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.init.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Cosentyx; preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek); Skyrizi; Rinvoq; Tremfya",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Cosentyx",
+                        "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                        "Skyrizi",
+                        "Rinvoq",
+                        "Tremfya"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Psoriatic Arthritis / Criteria #3",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "psoriatic_arthritis.init.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 2,
+                          "section": "Psoriatic Arthritis / Criteria #3",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "group",
+                        "operator": "ALL",
+                        "label": "Part B prior-therapy requirement (ALL of the following)",
+                        "children": [
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "psoriatic_arthritis.init.part_b_infliximab_or_simponi_aria",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab, Simponi Aria. Note: prior therapy with Simponi Aria applies to medical benefits only",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "Remicade",
+                                "Inflectra",
+                                "Infliximab",
+                                "Simponi Aria"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests",
+                              "simponi_aria_medical_benefit_only": true
+                            },
+                            "chart_fact_key": "part_b_infliximab_or_simponi_aria_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 2,
+                              "section": "Psoriatic Arthritis / Criteria #3",
+                              "policy": null
+                            }
+                          },
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "psoriatic_arthritis.init.part_b_ustekinumab",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_preferred_ustekinumab_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 2,
+                              "section": "Psoriatic Arthritis / Criteria #3",
+                              "policy": null
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active psoriatic arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_psoriatic_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Psoriatic Arthritis / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Psoriatic Arthritis / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Cosentyx; preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek); Skyrizi; Rinvoq; Tremfya",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Cosentyx",
+                        "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                        "Skyrizi",
+                        "Rinvoq",
+                        "Tremfya"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Psoriatic Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "psoriatic_arthritis.cont.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 2,
+                          "section": "Psoriatic Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "group",
+                        "operator": "ALL",
+                        "label": "Part B prior-therapy requirement (ALL of the following)",
+                        "children": [
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "psoriatic_arthritis.cont.part_b_infliximab_or_simponi_aria",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab, Simponi Aria. Note: prior therapy with Simponi Aria applies to medical benefits only",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "Remicade",
+                                "Inflectra",
+                                "Infliximab",
+                                "Simponi Aria"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests",
+                              "simponi_aria_medical_benefit_only": true
+                            },
+                            "chart_fact_key": "part_b_infliximab_or_simponi_aria_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 2,
+                              "section": "Psoriatic Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                              "policy": null
+                            }
+                          },
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "psoriatic_arthritis.cont.part_b_ustekinumab",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_preferred_ustekinumab_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 2,
+                              "section": "Psoriatic Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                              "policy": null
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "rheumatoid_arthritis",
+      "indication_name": "Rheumatoid Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of moderately to severely active rheumatoid arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_rheumatoid_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.init.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Rinvoq",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Rinvoq"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Rheumatoid Arthritis / Criteria #3",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.init.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 3,
+                          "section": "Rheumatoid Arthritis / Criteria #3",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.init.part_b_infliximab_or_simponi_aria",
+                        "criterion_type": "step_therapy",
+                        "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab, Simponi Aria. Note: prior therapy with Simponi Aria applies to medical benefits only",
+                        "criticality": "critical",
+                        "parameters": {
+                          "required_prior_agents_count": 1,
+                          "candidate_agents": [
+                            "Remicade",
+                            "Inflectra",
+                            "Infliximab",
+                            "Simponi Aria"
+                          ],
+                          "contraindication_excuses_trial": true,
+                          "intolerance_excuses_trial": true,
+                          "min_trial_days": null,
+                          "at_max_dose_required": false,
+                          "applies_only_to": "Part B requests",
+                          "simponi_aria_medical_benefit_only": true
+                        },
+                        "chart_fact_key": "part_b_infliximab_or_simponi_aria_tried",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 3,
+                          "section": "Rheumatoid Arthritis / Criteria #3",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of moderately to severely active rheumatoid arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_rheumatoid_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.cont.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Rinvoq",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Rinvoq"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Rheumatoid Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.cont.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 3,
+                          "section": "Rheumatoid Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "rheumatoid_arthritis.cont.part_b_infliximab_or_simponi_aria",
+                        "criterion_type": "step_therapy",
+                        "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab, Simponi Aria. Note: prior therapy with Simponi Aria applies to medical benefits only",
+                        "criticality": "critical",
+                        "parameters": {
+                          "required_prior_agents_count": 1,
+                          "candidate_agents": [
+                            "Remicade",
+                            "Inflectra",
+                            "Infliximab",
+                            "Simponi Aria"
+                          ],
+                          "contraindication_excuses_trial": true,
+                          "intolerance_excuses_trial": true,
+                          "min_trial_days": null,
+                          "at_max_dose_required": false,
+                          "applies_only_to": "Part B requests",
+                          "simponi_aria_medical_benefit_only": true
+                        },
+                        "chart_fact_key": "part_b_infliximab_or_simponi_aria_tried",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 3,
+                          "section": "Rheumatoid Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "ankylosing_spondylitis",
+      "indication_name": "Ankylosing Spondylitis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member has a diagnosis of ankylosing spondylitis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_ankylosing_spondylitis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Ankylosing Spondylitis / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Ankylosing Spondylitis / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "ankylosing_spondylitis.init.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Cosentyx; Rinvoq",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Cosentyx",
+                        "Rinvoq"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Ankylosing Spondylitis / Criteria #3",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "ankylosing_spondylitis.init.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 3,
+                          "section": "Ankylosing Spondylitis / Criteria #3",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "ankylosing_spondylitis.init.part_b_infliximab_or_simponi_aria",
+                        "criterion_type": "step_therapy",
+                        "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab, Simponi Aria. Note: prior therapy with Simponi Aria applies to medical benefits only",
+                        "criticality": "critical",
+                        "parameters": {
+                          "required_prior_agents_count": 1,
+                          "candidate_agents": [
+                            "Remicade",
+                            "Inflectra",
+                            "Infliximab",
+                            "Simponi Aria"
+                          ],
+                          "contraindication_excuses_trial": true,
+                          "intolerance_excuses_trial": true,
+                          "min_trial_days": null,
+                          "at_max_dose_required": false,
+                          "applies_only_to": "Part B requests",
+                          "simponi_aria_medical_benefit_only": true
+                        },
+                        "chart_fact_key": "part_b_infliximab_or_simponi_aria_tried",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 3,
+                          "section": "Ankylosing Spondylitis / Criteria #3",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member has a diagnosis of ankylosing spondylitis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_ankylosing_spondylitis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Ankylosing Spondylitis / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Ankylosing Spondylitis / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "ankylosing_spondylitis.cont.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Cosentyx; Rinvoq",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Cosentyx",
+                        "Rinvoq"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Ankylosing Spondylitis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "ankylosing_spondylitis.cont.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 3,
+                          "section": "Ankylosing Spondylitis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "ankylosing_spondylitis.cont.part_b_infliximab_or_simponi_aria",
+                        "criterion_type": "step_therapy",
+                        "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab, Simponi Aria. Note: prior therapy with Simponi Aria applies to medical benefits only",
+                        "criticality": "critical",
+                        "parameters": {
+                          "required_prior_agents_count": 1,
+                          "candidate_agents": [
+                            "Remicade",
+                            "Inflectra",
+                            "Infliximab",
+                            "Simponi Aria"
+                          ],
+                          "contraindication_excuses_trial": true,
+                          "intolerance_excuses_trial": true,
+                          "min_trial_days": null,
+                          "at_max_dose_required": false,
+                          "applies_only_to": "Part B requests",
+                          "simponi_aria_medical_benefit_only": true
+                        },
+                        "chart_fact_key": "part_b_infliximab_or_simponi_aria_tried",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 3,
+                          "section": "Ankylosing Spondylitis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "nr_axspa",
+      "indication_name": "Non-Radiographic Axial Spondyloarthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "nr_axspa.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member has a diagnosis non-radiographic axial spondyloarthritis with signs of inflammation",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_nr_axspa_with_inflammation",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Non-Radiographic Axial Spondyloarthritis / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "nr_axspa.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Non-Radiographic Axial Spondyloarthritis / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "nr_axspa.init.prior_therapy",
+                "criterion_type": "step_therapy",
+                "description": "The member has had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Cosentyx; Rinvoq. Prior therapy applies to pharmacy (Part D) benefits only.",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 2,
+                  "candidate_agents": [
+                    "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                    "Cosentyx",
+                    "Rinvoq"
+                  ],
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "applies_only_to": "pharmacy (Part D) benefits"
+                },
+                "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Non-Radiographic Axial Spondyloarthritis / Criteria #3",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "nr_axspa.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member has a diagnosis non-radiographic axial spondyloarthritis with signs of inflammation",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_nr_axspa_with_inflammation",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Non-Radiographic Axial Spondyloarthritis / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "nr_axspa.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Non-Radiographic Axial Spondyloarthritis / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "nr_axspa.cont.prior_therapy",
+                "criterion_type": "step_therapy",
+                "description": "The member has had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Cosentyx; Rinvoq. Prior therapy applies to pharmacy (Part D) benefits only.",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 2,
+                  "candidate_agents": [
+                    "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                    "Cosentyx",
+                    "Rinvoq"
+                  ],
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "applies_only_to": "pharmacy (Part D) benefits"
+                },
+                "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Non-Radiographic Axial Spondyloarthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "plaque_psoriasis",
+      "indication_name": "Plaque Psoriasis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "plaque_psoriasis.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of moderate to severe plaque psoriasis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_plaque_psoriasis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Plaque Psoriasis / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "plaque_psoriasis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Plaque Psoriasis / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "plaque_psoriasis.init.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Cosentyx; preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek); Skyrizi; Tremfya",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Cosentyx",
+                        "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                        "Skyrizi",
+                        "Tremfya"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Plaque Psoriasis / Criteria #3",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "plaque_psoriasis.init.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 4,
+                          "section": "Plaque Psoriasis / Criteria #3",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "group",
+                        "operator": "ALL",
+                        "label": "Part B prior-therapy requirement (ALL of the following)",
+                        "children": [
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "plaque_psoriasis.init.part_b_infliximab",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "Remicade",
+                                "Inflectra",
+                                "Infliximab"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_infliximab_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 4,
+                              "section": "Plaque Psoriasis / Criteria #3",
+                              "policy": null
+                            }
+                          },
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "plaque_psoriasis.init.part_b_ustekinumab",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_preferred_ustekinumab_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 4,
+                              "section": "Plaque Psoriasis / Criteria #3",
+                              "policy": null
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "plaque_psoriasis.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of moderate to severe plaque psoriasis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_plaque_psoriasis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Plaque Psoriasis / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "plaque_psoriasis.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Plaque Psoriasis / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "plaque_psoriasis.cont.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Cosentyx; preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek); Skyrizi; Tremfya",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Cosentyx",
+                        "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                        "Skyrizi",
+                        "Tremfya"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Plaque Psoriasis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "plaque_psoriasis.cont.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 4,
+                          "section": "Plaque Psoriasis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "group",
+                        "operator": "ALL",
+                        "label": "Part B prior-therapy requirement (ALL of the following)",
+                        "children": [
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "plaque_psoriasis.cont.part_b_infliximab",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Remicade, Inflectra, Infliximab",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "Remicade",
+                                "Inflectra",
+                                "Infliximab"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_infliximab_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 4,
+                              "section": "Plaque Psoriasis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                              "policy": null
+                            }
+                          },
+                          {
+                            "node_type": "criterion",
+                            "criterion_id": "plaque_psoriasis.cont.part_b_ustekinumab",
+                            "criterion_type": "step_therapy",
+                            "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)",
+                            "criticality": "critical",
+                            "parameters": {
+                              "required_prior_agents_count": 1,
+                              "candidate_agents": [
+                                "preferred ustekinumab product (i.e., Stelara, Otulfi, Yesintek)"
+                              ],
+                              "contraindication_excuses_trial": true,
+                              "intolerance_excuses_trial": true,
+                              "min_trial_days": null,
+                              "at_max_dose_required": false,
+                              "applies_only_to": "Part B requests"
+                            },
+                            "chart_fact_key": "part_b_preferred_ustekinumab_tried",
+                            "fhir_resource_hint": "MedicationStatement",
+                            "documentation_examples": [],
+                            "source": {
+                              "page": 4,
+                              "section": "Plaque Psoriasis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                              "policy": null
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "pjia",
+      "indication_name": "Polyarticular Juvenile Idiopathic Arthritis (PJIA)",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "pjia.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active polyarticular juvenile idiopathic arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_pjia",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "pjia.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 2 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "pjia.init.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Rinvoq",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Rinvoq"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #3",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "pjia.init.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #3",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "pjia.init.part_b_simponi_aria",
+                        "criterion_type": "step_therapy",
+                        "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Simponi Aria. Note: prior therapy with Simponi Aria applies to medical benefits only",
+                        "criticality": "critical",
+                        "parameters": {
+                          "required_prior_agents_count": 1,
+                          "candidate_agents": [
+                            "Simponi Aria"
+                          ],
+                          "contraindication_excuses_trial": true,
+                          "intolerance_excuses_trial": true,
+                          "min_trial_days": null,
+                          "at_max_dose_required": false,
+                          "applies_only_to": "Part B requests",
+                          "simponi_aria_medical_benefit_only": true
+                        },
+                        "chart_fact_key": "part_b_simponi_aria_tried",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #3",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "pjia.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active polyarticular juvenile idiopathic arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_pjia",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "pjia.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be 2 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Criteria #3 -- prior therapy, by request type (Part D or Part B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "pjia.cont.part_d_prior_therapy",
+                    "criterion_type": "step_therapy",
+                    "description": "For Part D requests: the member must have had prior therapy, contraindication, or intolerance with two of the following: preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]; Enbrel; Rinvoq",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 2,
+                      "candidate_agents": [
+                        "preferred adalimumab product [i.e. Humira (adalimumab), adalimumab-adbm, adalimumab-adaz]",
+                        "Enbrel",
+                        "Rinvoq"
+                      ],
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "applies_only_to": "Part D requests"
+                    },
+                    "chart_fact_key": "two_of_preferred_agents_tried_failed_part_d",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "group",
+                    "operator": "ANY",
+                    "label": "For Part B requests (either the continuation exemption or the prior-therapy requirement)",
+                    "children": [
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "pjia.cont.part_b_continuation_exemption",
+                        "criterion_type": "currently_on_drug",
+                        "description": "For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days",
+                        "criticality": "critical",
+                        "parameters": {
+                          "current_medication": "Cimzia (certolizumab pegol)",
+                          "lookback_days": 365,
+                          "applies_only_to": "Part B requests"
+                        },
+                        "chart_fact_key": "cimzia_continuation_within_365d",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                          "policy": null
+                        }
+                      },
+                      {
+                        "node_type": "criterion",
+                        "criterion_id": "pjia.cont.part_b_simponi_aria",
+                        "criterion_type": "step_therapy",
+                        "description": "For Part B requests: the member must have had prior therapy, contraindication, or intolerance with: Simponi Aria. Note: prior therapy with Simponi Aria applies to medical benefits only",
+                        "criticality": "critical",
+                        "parameters": {
+                          "required_prior_agents_count": 1,
+                          "candidate_agents": [
+                            "Simponi Aria"
+                          ],
+                          "contraindication_excuses_trial": true,
+                          "intolerance_excuses_trial": true,
+                          "min_trial_days": null,
+                          "at_max_dose_required": false,
+                          "applies_only_to": "Part B requests",
+                          "simponi_aria_medical_benefit_only": true
+                        },
+                        "chart_fact_key": "part_b_simponi_aria_tried",
+                        "fhir_resource_hint": "MedicationStatement",
+                        "documentation_examples": [],
+                        "source": {
+                          "page": 5,
+                          "section": "Polyarticular Juvenile Idiopathic Arthritis (PJIA) / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                          "policy": null
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exclusions": [],
+  "review": {
+    "reviewer": null,
+    "review_date": null,
+    "confidence": null,
+    "notes": "Manually extracted 2026-12-13 from the Humana Cimzia Pharmacy Coverage Policy PDF (by user request, not run through extract_generic.py). Flags for human review: (1) Medicare policy whose header says 'Pharmacy Coverage Policy', so benefit_type is 'pharmacy'. But every indication except nr-axSpA has separate 'For Part D requests' (pharmacy) and 'For Part B requests' (medical) prior-therapy rules, and 'Provider Claim Codes' sends medically billed requests to www.humana.com/PAL. Both branches are modeled (ANY of Part D branch / Part B branch); the matcher must know whether the request is Part D or Part B. No HCPCS or CPT code is printed in the document. (2) Products Affected lists three products (Cimzia Starter Kit syringe kit, Cimzia syringe kit, Cimzia Powder for Reconstitution kit); the PDF prints the same three twice, so the duplicate is ignored. (3) The document has ONE criteria list per indication with no separate renewal criteria, but 'Approval Duration' names both Initial and Renewal. The same criteria are duplicated into an 'initial' and a 'continuation' set per indication (as in the Tezspire/Humana record). Both durations are 'plan year durations or as deemed appropriate through clinical review' -- modeled as auth_duration_months=null and auth_duration_unit='plan_year'; the 'or as deemed appropriate through clinical review' wording is an administrative override and is not modeled. (4) PART B EXEMPTION: 'For Medicare Part B requests, the step therapy requirements do not apply if the request is continuation of prior therapy within the past 365 days.' Modeled as an ANY inside the Part B branch: either a 'continuation within the past 365 days' criterion (currently_on_drug, lookback_days 365) OR the Part B prior-therapy requirement. (5) PSORIATIC ARTHRITIS PART B WORDING IS AMBIGUOUS: the source reads 'Remicade, Inflectra, Infliximab OR Simponi Aria AND Preferred ustekinumab product'. It was modeled as (infliximab product OR Simponi Aria) AND preferred ustekinumab product -- confirm. Crohn's and plaque psoriasis Part B are (infliximab product) AND (ustekinumab product, or Tremfya for Crohn's). (6) 'Prior therapy with Simponi Aria applies to medical benefits only' is kept as a parameter (simponi_aria_medical_benefit_only) on the Part B steps that list Simponi Aria. (7) nr-axSpA has no Part D / Part B split: its two-of-three prior-therapy requirement carries the footnote 'Prior therapy applies to pharmacy (Part D) benefits only', so it is one criterion with parameters.applies_only_to set; the matcher must skip it for Part B requests. (8) Part D prior-therapy lists are 'two of the following' (required_prior_agents_count 2) and contraindication or intolerance counts as a trial, per the wording 'prior therapy, contraindication, or intolerance'. 'Preferred adalimumab product' and 'preferred ustekinumab product' are kept as the document's own labels with its example brands. (9) Ages: 18 years or older for six indications; PJIA is 2 years or older. (10) No prescriber specialty, dosing, combination-exclusion, HCPCS, or ICD-10 content appears in this document, so none was added (prescriber_specialties_accepted is null; icd10_codes and hcpcs_codes are empty; exclusions is empty). Black box warnings and the Background section are descriptive only and were not turned into criteria. (11) SOURCE INCONSISTENCY: the Black Box Warnings text says 'Cimzia is not indicated for pediatric patients', yet PJIA is a listed indication (age >= 2) and the Background says Cimzia is indicated for pJIA in patients 2 years and older. Not modeled; flagged only. (12) policy_number is 'UNKNOWN' (none printed). effective_date is the literal 'Effective Date' (2026-01-01); the document also gives Revision Date 2026-05-27 and Review Date 2026-05-20, so the practically current 'as of' date is the revision date -- a reviewer may prefer it depending on downstream use. (13) 'Diagnosis' criteria carry the document's own severity wording (e.g., 'moderately to severely active', 'with signs of inflammation'), which has no objective definition in this policy. (14) New parameter fields compared with the Tezspire/Humana record: applies_only_to, lookback_days, simponi_aria_medical_benefit_only, intolerance_excuses_trial. (15) Page numbers in source.page are pages of the uploaded 7-page PDF. Second-pass recheck performed 2026-12-13 against the full PDF text: every criterion, every drug in each Part D list (5/7/3/4/3/6/3 drugs) and each Part B list, ages, durations and page citations were confirmed. One fix: the Simponi Aria 'medical benefits only' note and flag had also been attached to the psoriatic arthritis ustekinumab step, which does not list Simponi Aria; it now appears only on steps that name Simponi Aria. Requires human review before activation; not run through verify_record().",
+    "golden_cases_added": 0,
+    "auto_flags": []
+  }
+}

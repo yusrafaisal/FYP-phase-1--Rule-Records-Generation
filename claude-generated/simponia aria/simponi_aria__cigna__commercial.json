@@ -1,0 +1,1573 @@
+{
+  "$schema": "benefitiq/rule_record/v1",
+  "record_id": "simponi_aria__cigna__commercial",
+  "status": "draft",
+  "policy_source": {
+    "policy_number": "IP0668",
+    "effective_date": "2026-03-01",
+    "retrieved_date": "2026-12-13",
+    "document_sha256": "47aac044d6fbe71410c1f93950fae0a5db3a26222f3206ccff87b07f5b260a36",
+    "pdf_path": "drug-payer_policies/Cigna/simponi-aria_cigna.pdf",
+    "payer_name": "Cigna",
+    "line_of_business": "commercial",
+    "predecessor_policy_number": null,
+    "related_policies": []
+  },
+  "service": {
+    "drug_name": "Simponi Aria",
+    "generic_name": "golimumab",
+    "manufacturer": "Janssen Biotech",
+    "route": "intravenous_infusion",
+    "hcpcs_codes": [
+      {
+        "code": "J1602",
+        "description": "Injection, golimumab, 1 mg, for intravenous use"
+      }
+    ],
+    "admin_cpt_codes": []
+  },
+  "payer": {
+    "payer_id": "cigna",
+    "payer_name": "Cigna",
+    "line_of_business": "commercial",
+    "provider_template_version": "1.0"
+  },
+  "benefit_routing": {
+    "benefit_type": "medical",
+    "applies_to_this_request": true,
+    "routing_notes": "Cigna Drug Coverage Policy IP0668 for Simponi Aria (golimumab intravenous infusion, Janssen), administered by intravenous infusion by a healthcare professional. Benefit type is INFERRED (see review notes 1): the PDF does not say pharmacy or medical, but it is the intravenous infusion policy and prints HCPCS J1602. The Overview notes that efficacy has not been established for patients switching between Simponi Aria and Simponi subcutaneous. Policy states 'Prior Authorization is required for benefit coverage of Simponi Aria'; approval is recommended for those who meet the Criteria and Dosing for the listed indications, and extended approvals are allowed if the patient continues to meet them. In cases where the approval is authorized in months, 1 month is equal to 30 days. Initial approval requires prescribing by or in consultation with a physician who specializes in the condition being treated (represented by per-indication prescriber_specialty criteria). Requests for doses outside the policy are considered case-by-case by a clinician (Medical Director or Pharmacist). Instructions for Use: the member's benefit plan document always supersedes the coverage policy, and in certain markets delegated vendor guidelines may be used to support medical necessity. No preferred-product or site-of-care criteria appear in this PDF.",
+    "site_of_care_policy_link": null,
+    "medicare_advantage_precedence": null
+  },
+  "indications": [
+    {
+      "indication_id": "ankylosing_spondylitis",
+      "indication_name": "Ankylosing Spondylitis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 6,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "1A) Initial Therapy -- Approve for 6 months if the patient meets BOTH of the following (i and ii; printed as A and B)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "Patient is > 18 years of age",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years",
+                  "comparison": "greater_than"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Ankylosing Spondylitis / 1A Initial Therapy (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "The medication is prescribed or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Ankylosing Spondylitis / 1A Initial Therapy (ii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.dose",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Approve up to 2 mg/kg as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                "criticality": "critical",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    4
+                  ],
+                  "min_interval_weeks_after_loading": 8,
+                  "max_dose_mg_per_kg": 2
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Ankylosing Spondylitis / Dosing",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Conditions Not Covered' list (item 1, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Simponi Aria authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Orencia (abatacept IV infusion, abatacept SC injection)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Conditions Not Covered (1)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "1B) Patient is Currently Receiving Simponi Aria or Subcutaneous -- Approve for 1 year if the patient meets BOTH of the following (i and ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.cont.established_on_therapy",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has been established on therapy for at least 6 months. Note: a patient who has received < 6 months of therapy or who is restarting therapy with Simponi Aria or subcutaneous is reviewed under criterion A (Initial Therapy).",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Simponi Aria (golimumab)",
+                  "min_prior_therapy_months": 6,
+                  "formulations_counted": [
+                    "Simponi Aria (intravenous)",
+                    "Simponi (subcutaneous)"
+                  ]
+                },
+                "chart_fact_key": "simponi_aria_prior_therapy_6mo",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Ankylosing Spondylitis / 1B Currently Receiving Simponi Aria or Subcutaneous (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets at least ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "ankylosing_spondylitis.cont.response.objective",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "When assessed by at least one objective measure, patient experienced a beneficial clinical response from baseline (prior to initiating Simponi Aria or subcutaneous)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_measures": [
+                        "Ankylosing Spondylitis Disease Activity Score (ASDAS)",
+                        "Ankylosing Spondylitis Quality of Life Scale (ASQoL)",
+                        "Bath Ankylosing Spondylitis Disease Activity Index (BASDAI)",
+                        "Bath Ankylosing Spondylitis Functional Index (BASFI)",
+                        "Bath Ankylosing Spondylitis Global Score (BAS-G)",
+                        "Bath Ankylosing Spondylitis Metrology Index (BASMI)",
+                        "Dougados Functional Index (DFI)",
+                        "Health Assessment Questionnaire for the Spondyloarthropathies (HAQ-S)",
+                        "serum markers (e.g., C-reactive protein, erythrocyte sedimentation rate)"
+                      ]
+                    },
+                    "chart_fact_key": "ankylosing_spondylitis_objective_response",
+                    "fhir_resource_hint": "Observation",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Ankylosing Spondylitis / 1B Currently Receiving Simponi Aria or Subcutaneous (ii)(a)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "ankylosing_spondylitis.cont.response.symptom",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Compared with baseline (prior to initiating Simponi Aria or subcutaneous), patient experienced an improvement in at least one symptom, such as decreased pain or stiffness, or improvement in function or activities of daily living",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_symptoms": [
+                        "decreased pain",
+                        "decreased stiffness",
+                        "improvement in function",
+                        "improvement in activities of daily living"
+                      ]
+                    },
+                    "chart_fact_key": "ankylosing_spondylitis_symptom_improvement",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Ankylosing Spondylitis / 1B Currently Receiving Simponi Aria or Subcutaneous (ii)(b)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.cont.dose",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Approve up to 2 mg/kg as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                "criticality": "critical",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    4
+                  ],
+                  "min_interval_weeks_after_loading": 8,
+                  "max_dose_mg_per_kg": 2
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Ankylosing Spondylitis / Dosing",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Conditions Not Covered' list (item 1, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Simponi Aria authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Orencia (abatacept IV infusion, abatacept SC injection)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Conditions Not Covered (1)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "jia",
+      "indication_name": "Juvenile Idiopathic Arthritis (JIA)",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 6,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "2A) Initial Therapy -- Approve for 6 months if the patient meets ALL of the following (i, ii, and iii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "Patient is > 2 years of age",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years",
+                  "comparison": "greater_than"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "JIA / 2A Initial Therapy (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets ONE of the following conditions (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.init.tried_other_agent",
+                    "criterion_type": "step_therapy",
+                    "description": "Patient has tried one other medication for this condition. Note: a previous trial of a biologic other than the requested medication also counts as a trial of one medication; a biosimilar of the requested biologic does not count.",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 1,
+                      "example_agents": [
+                        "methotrexate",
+                        "sulfasalazine",
+                        "leflunomide",
+                        "nonsteroidal anti-inflammatory drug (NSAID) [e.g., ibuprofen, naproxen]"
+                      ],
+                      "prior_biologic_other_than_requested_counts": true,
+                      "biosimilar_of_requested_counts": false,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_excuses_trial": false
+                    },
+                    "chart_fact_key": "jia_one_other_systemic_tried",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "JIA / 2A Initial Therapy (ii)(a)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.init.aggressive_disease",
+                    "criterion_type": "attestation",
+                    "description": "Patient has aggressive disease, as determined by the prescriber",
+                    "criticality": "critical",
+                    "parameters": null,
+                    "chart_fact_key": "jia_aggressive_disease_prescriber",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / 2A Initial Therapy (ii)(b)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "The medication is prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "JIA / 2A Initial Therapy (iii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.init.dose",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Approve up to 80 mg/m2 as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                "criticality": "critical",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    4
+                  ],
+                  "min_interval_weeks_after_loading": 8,
+                  "max_dose_mg_per_m2": 80
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "JIA / Dosing",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Conditions Not Covered' list (item 1, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Simponi Aria authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Orencia (abatacept IV infusion, abatacept SC injection)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Conditions Not Covered (1)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "2B) Patient is Currently Receiving Simponi Aria or Subcutaneous -- Approve for 1 year if the patient meets BOTH of the following (i and ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.cont.established_on_therapy",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has been established on therapy for at least 6 months. Note: a patient who has received < 6 months of therapy or who is restarting therapy with Simponi Aria or subcutaneous is reviewed under criterion A (Initial Therapy).",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Simponi Aria (golimumab)",
+                  "min_prior_therapy_months": 6,
+                  "formulations_counted": [
+                    "Simponi Aria (intravenous)",
+                    "Simponi (subcutaneous)"
+                  ]
+                },
+                "chart_fact_key": "simponi_aria_prior_therapy_6mo",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "JIA / 2B Currently Receiving Simponi Aria or Subcutaneous (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets at least ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.cont.response.objective",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "When assessed by at least one objective measure, patient experienced a beneficial clinical response from baseline (prior to initiating Simponi Aria or subcutaneous)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_measures": [
+                        "Physician Global Assessment (MD global)",
+                        "Parent/Patient Global Assessment of Overall Well-Being (PGA)",
+                        "Parent/Patient Global Assessment of Disease Activity (PDA)",
+                        "Juvenile Arthritis Disease Activity Score (JDAS)",
+                        "Clinical Juvenile Arthritis Disease Activity Score (cJDAS)",
+                        "Juvenile Spondyloarthritis Disease Activity Index (JSpADA)",
+                        "serum markers (e.g., C-reactive protein, erythrocyte sedimentation rate)",
+                        "reduced dosage of corticosteroids"
+                      ]
+                    },
+                    "chart_fact_key": "jia_objective_response",
+                    "fhir_resource_hint": "Observation",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / 2B Currently Receiving Simponi Aria or Subcutaneous (ii)(a)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "jia.cont.response.symptom",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Compared with baseline (prior to initiating Simponi Aria or subcutaneous), patient experienced an improvement in at least one symptom, such as improvement in limitation of motion, less joint pain or tenderness, decreased duration of morning stiffness or fatigue, or improved function or activities of daily living",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_symptoms": [
+                        "improvement in limitation of motion",
+                        "less joint pain or tenderness",
+                        "decreased duration of morning stiffness or fatigue",
+                        "improved function or activities of daily living"
+                      ]
+                    },
+                    "chart_fact_key": "jia_symptom_improvement",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "JIA / 2B Currently Receiving Simponi Aria or Subcutaneous (ii)(b)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.cont.dose",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Approve up to 80 mg/m2 as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                "criticality": "critical",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    4
+                  ],
+                  "min_interval_weeks_after_loading": 8,
+                  "max_dose_mg_per_m2": 80
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "JIA / Dosing",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "jia.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Conditions Not Covered' list (item 1, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Simponi Aria authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Orencia (abatacept IV infusion, abatacept SC injection)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Conditions Not Covered (1)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "psoriatic_arthritis",
+      "indication_name": "Psoriatic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [
+        "rheumatologist",
+        "dermatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 6,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "3A) Initial Therapy -- Approve for 6 months if the patient meets BOTH of the following (i and ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "Patient is > 2 years of age",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years",
+                  "comparison": "greater_than"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Psoriatic Arthritis / 3A Initial Therapy (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "The medication is prescribed by or in consultation with a rheumatologist or dermatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist",
+                    "dermatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Psoriatic Arthritis / 3A Initial Therapy (ii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Dosing -- approve ONE of the following regimens (A or B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.init.dose.adult",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "Patient is >= 18 years of age: approve up to 2 mg/kg as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        4
+                      ],
+                      "min_interval_weeks_after_loading": 8,
+                      "max_dose_mg_per_kg": 2,
+                      "regimen": "A",
+                      "min_age": 18,
+                      "age_unit": "years"
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Psoriatic Arthritis / Dosing (A)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.init.dose.pediatric",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "Patient is < 18 years of age: approve up to 80 mg/m2 as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        4
+                      ],
+                      "min_interval_weeks_after_loading": 8,
+                      "max_dose_mg_per_m2": 80,
+                      "regimen": "B",
+                      "max_age_exclusive": 18,
+                      "age_unit": "years"
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Psoriatic Arthritis / Dosing (B)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Conditions Not Covered' list (item 1, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Simponi Aria authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Orencia (abatacept IV infusion, abatacept SC injection)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Conditions Not Covered (1)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "3B) Patient is Currently Receiving Simponi Aria or Subcutaneous -- Approve for 1 year if the patient meets BOTH of the following (i and ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.cont.established_on_therapy",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has been established on therapy for at least 6 months. Note: a patient who has received < 6 months of therapy or who is restarting therapy with Simponi Aria or subcutaneous is reviewed under criterion A (Initial Therapy).",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Simponi Aria (golimumab)",
+                  "min_prior_therapy_months": 6,
+                  "formulations_counted": [
+                    "Simponi Aria (intravenous)",
+                    "Simponi (subcutaneous)"
+                  ]
+                },
+                "chart_fact_key": "simponi_aria_prior_therapy_6mo",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Psoriatic Arthritis / 3B Currently Receiving Simponi Aria or Subcutaneous (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets at least ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.response.objective",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "When assessed by at least one objective measure, patient experienced a beneficial clinical response from baseline (prior to initiating Simponi Aria or subcutaneous)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_measures": [
+                        "Disease Activity Index for Psoriatic Arthritis (DAPSA)",
+                        "Composite Psoriatic Disease Activity Index (CPDAI)",
+                        "Psoriatic Arthritis Disease Activity Score (PsA DAS)",
+                        "Grace Index",
+                        "Leeds Enthesitis Score (LEI)",
+                        "Spondyloarthritis Consortium of Canada (SPARCC) enthesitis score",
+                        "Leeds Dactylitis Instrument Score",
+                        "Minimal Disease Activity (MDA)",
+                        "Psoriatic Arthritis Impact of Disease (PsAID-12)",
+                        "serum markers (e.g., C-reactive protein, erythrocyte sedimentation rate)"
+                      ]
+                    },
+                    "chart_fact_key": "psoriatic_arthritis_objective_response",
+                    "fhir_resource_hint": "Observation",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Psoriatic Arthritis / 3B Currently Receiving Simponi Aria or Subcutaneous (ii)(a)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.response.symptom",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Compared with baseline (prior to initiating Simponi Aria or subcutaneous), patient experienced an improvement in at least one symptom, such as less joint pain, morning stiffness, or fatigue; improved function or activities of daily living; or decreased soft tissue swelling in joints or tendon sheaths",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_symptoms": [
+                        "less joint pain",
+                        "less morning stiffness",
+                        "less fatigue",
+                        "improved function or activities of daily living",
+                        "decreased soft tissue swelling in joints or tendon sheaths"
+                      ]
+                    },
+                    "chart_fact_key": "psoriatic_arthritis_symptom_improvement",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Psoriatic Arthritis / 3B Currently Receiving Simponi Aria or Subcutaneous (ii)(b)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Dosing -- approve ONE of the following regimens (A or B)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.dose.adult",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "Patient is >= 18 years of age: approve up to 2 mg/kg as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        4
+                      ],
+                      "min_interval_weeks_after_loading": 8,
+                      "max_dose_mg_per_kg": 2,
+                      "regimen": "A",
+                      "min_age": 18,
+                      "age_unit": "years"
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Psoriatic Arthritis / Dosing (A)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.dose.pediatric",
+                    "criterion_type": "dosing_per_fda_label",
+                    "description": "Patient is < 18 years of age: approve up to 80 mg/m2 as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                    "criticality": "critical",
+                    "parameters": {
+                      "route": "intravenous",
+                      "loading_weeks": [
+                        0,
+                        4
+                      ],
+                      "min_interval_weeks_after_loading": 8,
+                      "max_dose_mg_per_m2": 80,
+                      "regimen": "B",
+                      "max_age_exclusive": 18,
+                      "age_unit": "years"
+                    },
+                    "chart_fact_key": "dosing_per_fda_label",
+                    "fhir_resource_hint": "MedicationRequest",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Psoriatic Arthritis / Dosing (B)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Conditions Not Covered' list (item 1, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Simponi Aria authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Orencia (abatacept IV infusion, abatacept SC injection)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Conditions Not Covered (1)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "rheumatoid_arthritis",
+      "indication_name": "Rheumatoid Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 6,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "4A) Initial Therapy -- Approve for 6 months if the patient meets ALL of the following (i, ii, and iii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "Patient is > 18 years of age",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years",
+                  "comparison": "greater_than"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / 4A Initial Therapy (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.csdmard_trial",
+                "criterion_type": "step_therapy",
+                "description": "Patient has tried ONE conventional synthetic disease-modifying antirheumatic drug (DMARD) for at least 3 months. Note: an exception can be made if the patient has already had a 3-month trial of at least one biologic other than the requested medication (a biosimilar of the requested biologic does not count); a patient who has already tried a biologic for rheumatoid arthritis is not required to 'step back' and try a conventional synthetic DMARD.",
+                "criticality": "critical",
+                "parameters": {
+                  "min_trial_days": 90,
+                  "required_prior_agents_count": 1,
+                  "example_agents": [
+                    "methotrexate (oral or injectable)",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "step_exceptions": [
+                    "3-month trial of at least one biologic other than the requested medication"
+                  ],
+                  "biosimilar_of_requested_counts": false,
+                  "at_max_dose_required": false,
+                  "contraindication_excuses_trial": false
+                },
+                "chart_fact_key": "csdmard_trial_3mo",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / 4A Initial Therapy (ii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "The medication is prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / 4A Initial Therapy (iii)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.dose",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Approve up to 2 mg/kg as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                "criticality": "critical",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    4
+                  ],
+                  "min_interval_weeks_after_loading": 8,
+                  "max_dose_mg_per_kg": 2
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / Dosing",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Conditions Not Covered' list (item 1, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Simponi Aria authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Orencia (abatacept IV infusion, abatacept SC injection)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Conditions Not Covered (1)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "4B) Patient is Currently Receiving Simponi Aria or Subcutaneous -- Approve for 1 year if the patient meets BOTH of the following (i and ii)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.established_on_therapy",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has been established on therapy for at least 6 months. Note: a patient who has received < 6 months of therapy or who is restarting therapy with Simponi Aria or subcutaneous is reviewed under criterion A (Initial Therapy).",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Simponi Aria (golimumab)",
+                  "min_prior_therapy_months": 6,
+                  "formulations_counted": [
+                    "Simponi Aria (intravenous)",
+                    "Simponi (subcutaneous)"
+                  ]
+                },
+                "chart_fact_key": "simponi_aria_prior_therapy_6mo",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / 4B Currently Receiving Simponi Aria or Subcutaneous (i)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Patient meets at least ONE of the following (a or b)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.cont.response.objective",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Patient experienced a beneficial clinical response when assessed by at least one objective measure",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_measures": [
+                        "Clinical Disease Activity Index (CDAI)",
+                        "Disease Activity Score (DAS) 28 using erythrocyte sedimentation rate or C-reactive protein",
+                        "Patient Activity Scale (PAS)-II",
+                        "Rapid Assessment of Patient Index Data 3 (RAPID-3)",
+                        "Simplified Disease Activity Index (SDAI)"
+                      ]
+                    },
+                    "chart_fact_key": "rheumatoid_arthritis_objective_response",
+                    "fhir_resource_hint": "Observation",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Rheumatoid Arthritis / 4B Currently Receiving Simponi Aria or Subcutaneous (ii)(a)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.cont.response.symptom",
+                    "criterion_type": "positive_clinical_response",
+                    "description": "Patient experienced an improvement in at least one symptom, such as decreased joint pain, morning stiffness, or fatigue; improved function or activities of daily living; or decreased soft tissue swelling in joints or tendon sheaths",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_symptoms": [
+                        "less joint pain",
+                        "less morning stiffness",
+                        "less fatigue",
+                        "improved function or activities of daily living",
+                        "decreased soft tissue swelling in joints or tendon sheaths"
+                      ]
+                    },
+                    "chart_fact_key": "rheumatoid_arthritis_symptom_improvement",
+                    "fhir_resource_hint": "Condition",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 5,
+                      "section": "Rheumatoid Arthritis / 4B Currently Receiving Simponi Aria or Subcutaneous (ii)(b)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.dose",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Approve up to 2 mg/kg as an intravenous infusion at Weeks 0 and 4, then not more frequently than once every 8 weeks thereafter",
+                "criticality": "critical",
+                "parameters": {
+                  "route": "intravenous",
+                  "loading_weeks": [
+                    0,
+                    4
+                  ],
+                  "min_interval_weeks_after_loading": 8,
+                  "max_dose_mg_per_kg": 2
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 5,
+                  "section": "Rheumatoid Arthritis / Dosing",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "This medication should not be administered in combination with another biologic or with a targeted synthetic oral small molecule drug used for an inflammatory condition (see Appendix for examples). This restriction is stated under the policy's 'Conditions Not Covered' list (item 1, 'Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug'; drug-wide, not listed inline among the numbered indication criteria) but was added here since it is a hard gate for any Simponi Aria authorization request. It does NOT exclude conventional synthetic DMARDs (e.g., methotrexate, leflunomide, hydroxychloroquine, or sulfasalazine) used in combination with this medication.",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Humira (adalimumab) and adalimumab SC biosimilars",
+                    "Cimzia (certolizumab pegol SC injection)",
+                    "Enbrel (etanercept) and etanercept SC biosimilars",
+                    "Remicade (infliximab) and infliximab IV biosimilars",
+                    "Zymfentra (infliximab-dyyb SC injection)",
+                    "Simponi (golimumab SC injection)",
+                    "Actemra (tocilizumab IV/SC) and tocilizumab biosimilars",
+                    "Kevzara (sarilumab)",
+                    "Orencia (abatacept IV infusion, abatacept SC injection)",
+                    "Rituxan (rituximab IV) and rituximab biosimilars",
+                    "Kineret (anakinra)",
+                    "Omvoh (mirikizumab)",
+                    "Stelara (ustekinumab IV/SC) and ustekinumab biosimilars",
+                    "Siliq (brodalumab)",
+                    "Cosentyx (secukinumab SC/IV)",
+                    "Taltz (ixekizumab)",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Ilumya (tildrakizumab-asmn)",
+                    "Skyrizi (risankizumab-rzaa SC/IV)",
+                    "Tremfya (guselkumab SC/IV)",
+                    "Entyvio (vedolizumab IV/SC)",
+                    "Otezla (apremilast)",
+                    "Otezla XR (apremilast extended-release)",
+                    "Cibinqo (abrocitinib)",
+                    "Olumiant (baricitinib)",
+                    "Litfulo (ritlecitinib)",
+                    "Leqselvi (deuruxolitinib)",
+                    "Rinvoq (upadacitinib extended-release)",
+                    "Rinvoq LQ (upadacitinib oral solution)",
+                    "Sotyktu (deucravacitinib)",
+                    "Xeljanz (tofacitinib tablets/oral solution)",
+                    "Xeljanz XR (tofacitinib extended-release)",
+                    "Zeposia (ozanimod)",
+                    "Velsipity (etrasimod)"
+                  ],
+                  "excluded_classes": [
+                    "another biologic",
+                    "targeted synthetic oral small molecule drug used for an inflammatory condition"
+                  ],
+                  "not_excluded": [
+                    "methotrexate",
+                    "leflunomide",
+                    "hydroxychloroquine",
+                    "sulfasalazine"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 6,
+                  "section": "Conditions Not Covered (1)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "indication_name": "Concurrent Use with a Biologic or with a Targeted Synthetic Oral Small Molecule Drug",
+      "reason": "not_medically_necessary",
+      "source": {
+        "page": 6,
+        "section": "Conditions Not Covered (1)",
+        "policy": null
+      }
+    },
+    {
+      "indication_name": "Ulcerative Colitis",
+      "reason": "not_medically_necessary",
+      "source": {
+        "page": 6,
+        "section": "Conditions Not Covered (2)",
+        "policy": null
+      }
+    }
+  ],
+  "review": {
+    "reviewer": null,
+    "review_date": null,
+    "confidence": null,
+    "notes": "Manually extracted 2026-12-13 from the Cigna Simponi Aria Prior Authorization Policy (IP0668; by user request, not run through extract_generic.py). Flags for human review: (1) BENEFIT TYPE IS INFERRED. The PDF never says 'pharmacy' or 'medical'. benefit_type is 'medical' because this is the INTRAVENOUS infusion policy (Simponi Aria is administered by a healthcare professional) and it prints HCPCS J1602 (medically billed). Please confirm. (2) NO PREFERRED-PRODUCT STEP. Unlike the Cigna Orencia IV policy, this PDF does not mention a preferred-product requirement or any Preferred Specialty Management (PSM) policy, so related_policies is empty. (3) COMBINATION EXCLUSION: the rule 'no concurrent use with another biologic or targeted synthetic oral small molecule drug' appears ONLY in the 'Conditions Not Covered' list (item 1). Following the Cigna Orencia, Cimzia and Tezspire records, it was added as an explicit combination_exclusion criterion in all 8 criteria sets AND kept in the top-level exclusions array. excluded_drugs holds 34 Appendix examples (the policy says 'see Appendix for examples', so list_is_examples_only is true); Simponi Aria itself is left out, while Simponi (golimumab SC), Orencia and Cimzia are included because they appear in this PDF's Appendix. Conventional synthetic DMARDs (methotrexate, leflunomide, hydroxychloroquine, sulfasalazine) are explicitly NOT excluded (parameters.not_excluded). same_indication_scope is false. (4) INDICATIONS: four covered indications, all FDA-approved: ankylosing spondylitis (1), JIA (2), psoriatic arthritis (3) and rheumatoid arthritis (4). 'Conditions Not Covered' says any other use is not medically necessary, including (1) concurrent biologic / targeted synthetic oral small molecule use and (2) ulcerative colitis (Simponi SC is indicated for UC, but Simponi Aria dosing in UC is unclear); both are in the top-level exclusions. The policy says the list 'may not be all inclusive'. (5) AGE WORDING: AS 1A, RA 4A are '> 18 years of age' and JIA 2A(i), PsA 3A(i) are '> 2 years of age', while the Overview says AS and RA are for adults, and JIA and PsA for patients '>= 2 years of age'. Criterion text was followed literally (comparison 'greater_than'); please confirm which is intended. The PsA dosing section splits at >= 18 vs < 18 years. In AS 1A the sub-items are printed as 'A)' and 'B)' while the header says '(i and ii)'; stored as the two criteria. The AS prescriber line is printed literally as 'prescribed or in consultation with a rheumatologist' (missing 'by'); copied as printed. (6) INITIAL VS CONTINUATION: initial approvals are 6 months and 'Currently Receiving Simponi Aria or Subcutaneous' approvals are 1 year (1 month = 30 days; the RA 3-month DMARD trial is stored as min_trial_days 90). The continuation set requires being established on therapy for at least 6 months (Simponi Aria or Simponi SC; formulations_counted records both) AND an ANY of a beneficial response on at least one objective measure or an improvement in at least one symptom; a patient with < 6 months or restarting is reviewed under Initial Therapy. Initial AS has no step therapy requirement (age and rheumatologist only). (7) JIA STEP: ANY of (tried one other medication; a prior biologic other than the requested drug also counts, a biosimilar of the requested biologic does not) or (aggressive disease as determined by the prescriber). The JIA examples include an NSAID. The Note says JIA includes any onset type, including juvenile spondyloarthropathy / active sacroiliac arthritis, and is also called Juvenile Rheumatoid Arthritis; indication id 'jia' as in the other Cigna records. Unlike the Cigna Orencia JIA criteria, there are only two options (a, b), not four. (8) RA STEP: one conventional synthetic DMARD for at least 3 months, with the exception if the patient already had a 3-month trial of at least one biologic other than the requested drug (stored in parameters.step_exceptions). The Overview says RA use is 'in combination with methotrexate', but the criteria do not require methotrexate, so no such criterion was added. PsA initial has no step therapy. (9) DOSING is a numbered 'Dosing. Approve...' section for every indication, so each is marked critical and appears in both phases. AS and RA: up to 2 mg/kg IV at Weeks 0 and 4, then not more frequently than every 8 weeks. JIA: up to 80 mg/m2 on the same schedule. PsA: ANY of regimen A (>= 18 years: up to 2 mg/kg) or regimen B (< 18 years: up to 80 mg/m2). The policy says requests for doses outside the policy are considered case-by-case by a clinician (Medical Director or Pharmacist) -- an administrative path, not modeled. (10) PRESCRIBER: initial approval requires prescribing by or in consultation with a specialist (AS, JIA and RA: rheumatologist; PsA: rheumatologist or dermatologist). No prescriber requirement is printed for 'Currently Receiving' approvals. (11) No ICD-10 codes appear in the policy, so icd10_codes is empty for every indication. HCPCS J1602 (1 mg) is from the Coding Information table; no admin CPT codes are listed. (12) Effective date 03/01/2026 and Coverage Policy Number IP0668 are from the page-1 header. Revision table: new policy 11/01/2024; annual revision with no criteria changes 03/01/2025; annual revision 03/01/2026 with no criteria changes (Otezla XR added to the Appendix). No predecessor policy number is printed. (13) New chart_fact_key: simponi_aria_prior_therapy_6mo (the other keys already exist in earlier records). New parameter fields: max_dose_mg_per_m2, min_interval_weeks_after_loading. No new criterion types or FHIR hints. (14) Page numbers in source.page are pages of the uploaded 8-page PDF (page where the criterion text begins). Requires human review before activation; not run through verify_record().",
+    "golden_cases_added": 0,
+    "auto_flags": []
+  }
+}

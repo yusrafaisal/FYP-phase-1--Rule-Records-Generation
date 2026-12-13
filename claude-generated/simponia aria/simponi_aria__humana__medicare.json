@@ -1,0 +1,1048 @@
+{
+  "$schema": "benefitiq/rule_record/v1",
+  "record_id": "simponi_aria__humana__medicare",
+  "status": "draft",
+  "policy_source": {
+    "policy_number": "UNKNOWN",
+    "effective_date": "2019-01-01",
+    "retrieved_date": "2026-12-13",
+    "document_sha256": "060f117867abade659c69501e3da0fbdcc40a96cfde6fcb7c1e9b16bbdd5725a",
+    "pdf_path": "drug-payer_policies/Humana/simponi-aria_humana.pdf",
+    "payer_name": "Humana",
+    "line_of_business": "medicare",
+    "predecessor_policy_number": null,
+    "related_policies": []
+  },
+  "service": {
+    "drug_name": "Simponi Aria",
+    "generic_name": "golimumab",
+    "manufacturer": "Janssen Biotech",
+    "route": "intravenous_infusion",
+    "hcpcs_codes": [],
+    "admin_cpt_codes": []
+  },
+  "payer": {
+    "payer_id": "humana",
+    "payer_name": "Humana",
+    "line_of_business": "medicare",
+    "provider_template_version": "1.0"
+  },
+  "benefit_routing": {
+    "benefit_type": "pharmacy",
+    "applies_to_this_request": true,
+    "routing_notes": "Document header explicitly labels this a 'Pharmacy Coverage Policy' (Medicare, Medicaid - South Carolina; Prior Authorization; Effective 2019-01-01, Revision 2026-07-22, Review 2026-07-15). Products Affected: Simponi ARIA intravenous solution; Background: supplied as individually boxed single-use vials, 50 mg/4 mL, for IV injection. Although labeled pharmacy, this is an intravenous infusion product, and for medically billed requests the document redirects providers to Humana's Preauthorization and Notification List (www.humana.com/PAL) for medical/procedural coding -- no HCPCS or CPT code is printed in this document itself, so hcpcs_codes/admin_cpt_codes are left empty. No site-of-care criteria appear in this PDF.",
+    "site_of_care_policy_link": null,
+    "medicare_advantage_precedence": "Header line of business is 'Medicare, Medicaid - South Carolina' (Policy Type: Prior Authorization). Disclaimer section notes state/federal law and CMS coverage determinations (NCD/LMRP/LCD) take precedence over this clinical policy, and that Medicare/Medicaid member coverage may differ based on applicable CMS coverage statements."
+  },
+  "indications": [
+    {
+      "indication_id": "ankylosing_spondylitis",
+      "indication_name": "Ankylosing Spondylitis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active ankylosing spondylitis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_ankylosing_spondylitis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Ankylosing Spondylitis / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be at least 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Ankylosing Spondylitis / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.nsaid_trial",
+                "criterion_type": "step_therapy",
+                "description": "The member has had prior therapy, contraindication, or intolerance with at least one non-steroidal anti-inflammatory drug (NSAID) (e.g. ibuprofen, meloxicam, naproxen)",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 1,
+                  "example_agents": [
+                    "ibuprofen",
+                    "meloxicam",
+                    "naproxen"
+                  ],
+                  "list_is_examples_only": true,
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false
+                },
+                "chart_fact_key": "nsaid_tried_or_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Ankylosing Spondylitis / Criteria #3",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Exclusion #1: Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade). If yes, approval may not be appropriate",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Cosentyx",
+                    "Enbrel",
+                    "adalimumab product",
+                    "Kevzara",
+                    "Remicade"
+                  ],
+                  "excluded_classes": [
+                    "other biologics"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Ankylosing Spondylitis / Exclusion #1",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active ankylosing spondylitis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_ankylosing_spondylitis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Ankylosing Spondylitis / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be at least 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Ankylosing Spondylitis / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.cont.nsaid_trial",
+                "criterion_type": "step_therapy",
+                "description": "The member has had prior therapy, contraindication, or intolerance with at least one non-steroidal anti-inflammatory drug (NSAID) (e.g. ibuprofen, meloxicam, naproxen)",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 1,
+                  "example_agents": [
+                    "ibuprofen",
+                    "meloxicam",
+                    "naproxen"
+                  ],
+                  "list_is_examples_only": true,
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false
+                },
+                "chart_fact_key": "nsaid_tried_or_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Ankylosing Spondylitis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Exclusion #1: Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade). If yes, approval may not be appropriate",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Cosentyx",
+                    "Enbrel",
+                    "adalimumab product",
+                    "Kevzara",
+                    "Remicade"
+                  ],
+                  "excluded_classes": [
+                    "other biologics"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Ankylosing Spondylitis / Exclusion #1",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "psoriatic_arthritis",
+      "indication_name": "Psoriatic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active psoriatic arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_psoriatic_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Psoriatic Arthritis / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be at least 2 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Psoriatic Arthritis / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ALL",
+                "label": "Criteria #3 -- BOTH of the following (NSAID AND DMARD)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.init.nsaid_trial",
+                    "criterion_type": "step_therapy",
+                    "description": "The member has had prior therapy, contraindication, or intolerance with an NSAID (e.g. meloxicam, ibuprofen, naproxen)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 1,
+                      "example_agents": [
+                        "meloxicam",
+                        "ibuprofen",
+                        "naproxen"
+                      ],
+                      "list_is_examples_only": true,
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false
+                    },
+                    "chart_fact_key": "nsaid_tried_or_contraindicated",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 1,
+                      "section": "Psoriatic Arthritis / Criteria #3",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.init.dmard_trial",
+                    "criterion_type": "step_therapy",
+                    "description": "AND the member has had prior therapy with or intolerance to a single DMARD (e.g. sulfasalazine, methotrexate, leflunomide) or contraindication to all DMARDs",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 1,
+                      "example_agents": [
+                        "sulfasalazine",
+                        "methotrexate",
+                        "leflunomide"
+                      ],
+                      "list_is_examples_only": true,
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_scope": "all DMARDs"
+                    },
+                    "chart_fact_key": "one_dmard_tried_or_all_contraindicated",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 1,
+                      "section": "Psoriatic Arthritis / Criteria #3",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Exclusion #1: Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade). If yes, approval may not be appropriate",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Cosentyx",
+                    "Enbrel",
+                    "adalimumab product",
+                    "Kevzara",
+                    "Remicade"
+                  ],
+                  "excluded_classes": [
+                    "other biologics"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Psoriatic Arthritis / Exclusion #1",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active psoriatic arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_psoriatic_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Psoriatic Arthritis / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be at least 2 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Psoriatic Arthritis / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ALL",
+                "label": "Criteria #3 -- BOTH of the following (NSAID AND DMARD)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.nsaid_trial",
+                    "criterion_type": "step_therapy",
+                    "description": "The member has had prior therapy, contraindication, or intolerance with an NSAID (e.g. meloxicam, ibuprofen, naproxen)",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 1,
+                      "example_agents": [
+                        "meloxicam",
+                        "ibuprofen",
+                        "naproxen"
+                      ],
+                      "list_is_examples_only": true,
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false
+                    },
+                    "chart_fact_key": "nsaid_tried_or_contraindicated",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 1,
+                      "section": "Psoriatic Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.cont.dmard_trial",
+                    "criterion_type": "step_therapy",
+                    "description": "AND the member has had prior therapy with or intolerance to a single DMARD (e.g. sulfasalazine, methotrexate, leflunomide) or contraindication to all DMARDs",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_prior_agents_count": 1,
+                      "example_agents": [
+                        "sulfasalazine",
+                        "methotrexate",
+                        "leflunomide"
+                      ],
+                      "list_is_examples_only": true,
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true,
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_scope": "all DMARDs"
+                    },
+                    "chart_fact_key": "one_dmard_tried_or_all_contraindicated",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 1,
+                      "section": "Psoriatic Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Exclusion #1: Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade). If yes, approval may not be appropriate",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Cosentyx",
+                    "Enbrel",
+                    "adalimumab product",
+                    "Kevzara",
+                    "Remicade"
+                  ],
+                  "excluded_classes": [
+                    "other biologics"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 1,
+                  "section": "Psoriatic Arthritis / Exclusion #1",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "rheumatoid_arthritis",
+      "indication_name": "Rheumatoid Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of moderately to severely active rheumatoid arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_rheumatoid_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be at least 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.dmard_trial",
+                "criterion_type": "step_therapy",
+                "description": "The member has had prior therapy with or intolerance to a single DMARD (e.g. methotrexate, sulfasalazine, hydroxychloroquine, leflunomide) or contraindication to all DMARDs",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 1,
+                  "example_agents": [
+                    "methotrexate",
+                    "sulfasalazine",
+                    "hydroxychloroquine",
+                    "leflunomide"
+                  ],
+                  "list_is_examples_only": true,
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "contraindication_scope": "all DMARDs"
+                },
+                "chart_fact_key": "one_dmard_tried_or_all_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #3",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.concomitant_methotrexate",
+                "criterion_type": "attestation",
+                "description": "The member must be on concomitant treatment with methotrexate during golimumab therapy, unless contraindicated or intolerant to methotrexate",
+                "criticality": "critical",
+                "parameters": {
+                  "required_concomitant_agents": [
+                    "methotrexate"
+                  ],
+                  "exceptions": [
+                    "contraindicated to methotrexate",
+                    "intolerant to methotrexate"
+                  ]
+                },
+                "chart_fact_key": "concomitant_methotrexate_unless_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #4",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Exclusion #1: Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade). If yes, approval may not be appropriate",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Cosentyx",
+                    "Enbrel",
+                    "adalimumab product",
+                    "Kevzara",
+                    "Remicade"
+                  ],
+                  "excluded_classes": [
+                    "other biologics"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Exclusion #1",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of moderately to severely active rheumatoid arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_rheumatoid_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member must be at least 18 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 18,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.dmard_trial",
+                "criterion_type": "step_therapy",
+                "description": "The member has had prior therapy with or intolerance to a single DMARD (e.g. methotrexate, sulfasalazine, hydroxychloroquine, leflunomide) or contraindication to all DMARDs",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 1,
+                  "example_agents": [
+                    "methotrexate",
+                    "sulfasalazine",
+                    "hydroxychloroquine",
+                    "leflunomide"
+                  ],
+                  "list_is_examples_only": true,
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false,
+                  "contraindication_scope": "all DMARDs"
+                },
+                "chart_fact_key": "one_dmard_tried_or_all_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.concomitant_methotrexate",
+                "criterion_type": "attestation",
+                "description": "The member must be on concomitant treatment with methotrexate during golimumab therapy, unless contraindicated or intolerant to methotrexate",
+                "criticality": "critical",
+                "parameters": {
+                  "required_concomitant_agents": [
+                    "methotrexate"
+                  ],
+                  "exceptions": [
+                    "contraindicated to methotrexate",
+                    "intolerant to methotrexate"
+                  ]
+                },
+                "chart_fact_key": "concomitant_methotrexate_unless_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Criteria #4 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Exclusion #1: Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade). If yes, approval may not be appropriate",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Cosentyx",
+                    "Enbrel",
+                    "adalimumab product",
+                    "Kevzara",
+                    "Remicade"
+                  ],
+                  "excluded_classes": [
+                    "other biologics"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Rheumatoid Arthritis / Exclusion #1",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "polyarticular_jia",
+      "indication_name": "Polyarticular Juvenile Idiopathic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [],
+      "prescriber_specialties_accepted": null,
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria?",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active polyarticular Juvenile Idiopathic Arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_pjia",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis / Criteria #1",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.init.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member is 2 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis / Criteria #2",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.init.dmard_trial",
+                "criterion_type": "step_therapy",
+                "description": "The member has had prior therapy, contraindication, or intolerance with a DMARD (e.g. methotrexate, cyclosporine, leflunomide)",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 1,
+                  "example_agents": [
+                    "methotrexate",
+                    "cyclosporine",
+                    "leflunomide"
+                  ],
+                  "list_is_examples_only": true,
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false
+                },
+                "chart_fact_key": "dmard_tried_or_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis / Criteria #3",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Exclusion #1: Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade). If yes, approval may not be appropriate",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Cosentyx",
+                    "Enbrel",
+                    "adalimumab product",
+                    "Kevzara",
+                    "Remicade"
+                  ],
+                  "excluded_classes": [
+                    "other biologics"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis / Exclusion #1",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": null,
+          "auth_duration_unit": "plan_year",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Does the member meet all of the following criteria? (Renewal)",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.cont.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "The member must have a diagnosis of active polyarticular Juvenile Idiopathic Arthritis",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "diagnosis_pjia",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis / Criteria #1 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.cont.age_requirement",
+                "criterion_type": "age_requirement",
+                "description": "The member is 2 years of age or older",
+                "criticality": "critical",
+                "parameters": {
+                  "min_age": 2,
+                  "age_unit": "years"
+                },
+                "chart_fact_key": "age_requirement",
+                "fhir_resource_hint": "Patient",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis / Criteria #2 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.cont.dmard_trial",
+                "criterion_type": "step_therapy",
+                "description": "The member has had prior therapy, contraindication, or intolerance with a DMARD (e.g. methotrexate, cyclosporine, leflunomide)",
+                "criticality": "critical",
+                "parameters": {
+                  "required_prior_agents_count": 1,
+                  "example_agents": [
+                    "methotrexate",
+                    "cyclosporine",
+                    "leflunomide"
+                  ],
+                  "list_is_examples_only": true,
+                  "contraindication_excuses_trial": true,
+                  "intolerance_excuses_trial": true,
+                  "min_trial_days": null,
+                  "at_max_dose_required": false
+                },
+                "chart_fact_key": "dmard_tried_or_contraindicated",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis / Criteria #3 (renewal -- same criteria restated; document does not list separate renewal criteria)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Exclusion #1: Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade). If yes, approval may not be appropriate",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "Cosentyx",
+                    "Enbrel",
+                    "adalimumab product",
+                    "Kevzara",
+                    "Remicade"
+                  ],
+                  "excluded_classes": [
+                    "other biologics"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": false
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Polyarticular Juvenile Idiopathic Arthritis / Exclusion #1",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exclusions": [],
+  "review": {
+    "reviewer": null,
+    "review_date": null,
+    "confidence": null,
+    "notes": "Manually extracted 2026-12-13 from the Humana Simponi ARIA (golimumab) Pharmacy Coverage Policy (by user request, not run through extract_generic.py). Flags for human review: (1) LINE OF BUSINESS: the header says 'Line of Business: Medicare, Medicaid - South Carolina'. The record uses 'medicare' (file naming plan, as in the other Humana records); the South Carolina Medicaid scope is not modeled separately. If you want a Medicaid record, update record_id, policy_source.line_of_business and payer.line_of_business together. (2) EFFECTIVE DATE: the header prints 'Effective Date: January 01, 2019', 'Revision Date: July 22, 2026' and 'Review Date: July 15, 2026'. policy_source.effective_date uses the printed effective date (2019-01-01), but the criteria in force are those of the 2026-07-22 revision; please confirm which date the project wants (the Orencia/Humana record used its printed effective date). No policy number is printed, so policy_number is 'UNKNOWN'. (3) BENEFIT TYPE: the header labels this a 'Pharmacy Coverage Policy' (and Medical Terms lists 'pharmacy'), so benefit_type is 'pharmacy' even though Simponi Aria is an INTRAVENOUS product (Products Affected: 'Simponi ARIA intravenous solution'). 'Provider Claim Codes' says medically billed requests should use www.humana.com/PAL, and no HCPCS or CPT code is printed, so hcpcs_codes and admin_cpt_codes are empty. The matcher must know whether a request is pharmacy or medical. (4) FOUR indications: ankylosing spondylitis, psoriatic arthritis, rheumatoid arthritis and polyarticular JIA (all listed under Listed Indications and all captured). (5) The document has ONE criteria list per indication with no separate renewal criteria, but 'Approval Duration' names both Initial and Renewal (both 'plan year durations or as determined through clinical review'). The same criteria are duplicated into an 'initial' and a 'continuation' set per indication (as in the Orencia/Humana and Cimzia/Humana records); auth_duration_months is null with unit 'plan_year'. (6) COMBINATION EXCLUSION: each indication has 'Exclusion #1: Combination therapy with other biologics (e.g. Cosentyx, Enbrel, adalimumab product, Kevzara, Remicade)', modeled as a criterion in every set (same as the other Humana records), so the top-level exclusions array is empty. The list is examples only (list_is_examples_only true), so an empty or partial list must not be read as an auto-pass. The header 'If yes, approval may not be appropriate' is softer than a hard denial; kept as a critical criterion. The NOTE 'Experimental/Investigational Use -- indications not supported by CMS recognized compendia or acceptable peer reviewed literature' is general text, not an indication. (7) STEP WORDING: AS #3 = prior therapy, contraindication, or intolerance with at least one NSAID. PsA #3 = NSAID (prior therapy, contraindication or intolerance) AND prior therapy with or intolerance to a single DMARD or contraindication to ALL DMARDs (modeled as an ALL group of two steps; contraindication_scope 'all DMARDs'). RA #3 = prior therapy with or intolerance to a single DMARD, or contraindication to ALL DMARDs. pJIA #3 = prior therapy, contraindication, or intolerance with a DMARD (e.g. methotrexate, cyclosporine, leflunomide; note this list differs from PsA and RA). All drug lists are examples only. (8) RA #4: 'The member must be on concomitant treatment with methotrexate during golimumab therapy, unless contraindicated or intolerant to methotrexate'. This is a REQUIRED combination, modeled as an attestation with parameters.exceptions. The Background says combination with methotrexate is recommended for RA, and that for PsA and AS Simponi Aria may be used with or without methotrexate. (9) AGES: AS and RA 'at least 18 years of age or older'; PsA 'at least 2 years of age or older'; pJIA '2 years of age or older'. All stored as min_age. (10) No dosing, prescriber-specialty, severity or diagnosis-code requirements are printed except the diagnosis wording (AS 'active', PsA 'active', RA 'moderately to severely active', pJIA 'active polyarticular'), so none were added. The Background (black box warnings, contraindication-type warnings such as active infection, TB history, multiple sclerosis or demyelinating events, live vaccines) is clinical information, not numbered criteria, so it is NOT encoded; please confirm. No ICD-10 codes appear in the policy. (11) New chart_fact_keys: nsaid_tried_or_contraindicated, one_dmard_tried_or_all_contraindicated, concomitant_methotrexate_unless_contraindicated, dmard_tried_or_contraindicated. New parameter fields: contraindication_scope is reused from earlier Blue Shield records; exceptions is new. Manufacturer (Janssen Biotech) comes from the package-insert reference on page 4. (12) Page numbers in source.page are pages of the uploaded 4-page PDF (page where the criterion text begins; the RA heading is at the bottom of page 1 but its criteria start on page 2). Second-pass recheck performed 2026-12-13 against the full PDF text: all 13 numbered criteria (AS 3, PsA 3, RA 4, pJIA 3), the 4 Exclusion #1 entries, the 8 plan-year approval durations (initial and renewal), every drug example list, the ages (18, 2, 18, 2) and the page citations were confirmed; the initial and continuation sets have identical criterion structure. No corrections were needed. Requires human review before activation; not run through verify_record().",
+    "golden_cases_added": 0,
+    "auto_flags": []
+  }
+}

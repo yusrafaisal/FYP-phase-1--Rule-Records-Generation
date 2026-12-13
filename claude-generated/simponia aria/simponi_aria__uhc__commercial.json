@@ -1,0 +1,1237 @@
+{
+  "$schema": "benefitiq/rule_record/v1",
+  "record_id": "simponi_aria__uhc__commercial",
+  "status": "draft",
+  "policy_source": {
+    "policy_number": "2026D0051S",
+    "effective_date": "2026-03-01",
+    "retrieved_date": "2026-12-13",
+    "document_sha256": "4541eaaa5b5aa1236de1a95bdfca565eef30d33973c974c551df13d84c9fdae4",
+    "pdf_path": "drug-payer_policies/UHC/simponi-aria_uhc.pdf",
+    "payer_name": "UnitedHealthcare",
+    "line_of_business": "commercial",
+    "predecessor_policy_number": "2025D0051R",
+    "related_policies": [
+      "Provider Administered Drugs - Site of Care (UnitedHealthcare Commercial)",
+      "Simponi Aria (Golimumab) Injection for Intravenous Infusion - UnitedHealthcare Community Plan policy"
+    ]
+  },
+  "service": {
+    "drug_name": "Simponi Aria",
+    "generic_name": "golimumab",
+    "manufacturer": "Janssen Biotech",
+    "route": "intravenous_infusion",
+    "hcpcs_codes": [
+      {
+        "code": "J1602",
+        "description": "Injection, golimumab, 1 mg, for intravenous use"
+      }
+    ],
+    "admin_cpt_codes": []
+  },
+  "payer": {
+    "payer_id": "uhc",
+    "payer_name": "UnitedHealthcare",
+    "line_of_business": "commercial",
+    "provider_template_version": "1.0"
+  },
+  "benefit_routing": {
+    "benefit_type": "medical",
+    "applies_to_this_request": true,
+    "routing_notes": "Medical Benefit Drug Policy for Simponi Aria (golimumab) injection for intravenous infusion (2026D0051S; UnitedHealthcare Commercial; effective 03/01/2026). Per the Coverage Rationale, this policy refers only to Simponi Aria IV; Simponi for self-administered subcutaneous injection is obtained under the pharmacy benefit unless the member's benefit plan documents say otherwise (exception: UnitedHealthcare of California plans with a delegated provider group conducting the prior authorization review, where self-administered Simponi may be obtained under the medical benefit); that subcutaneous product is not covered by this document. HCPCS J1602 (1 mg); no administration CPT codes are listed. The policy lists 'Provider Administered Drugs - Site of Care' as a related commercial policy (site-of-care rules are not in this document). Benefit Considerations: some certificates of coverage allow coverage of experimental/investigational/unproven treatments for life-threatening illnesses, and some states mandate off-label coverage; the member-specific benefit plan document must be consulted. Instructions for Use: the member-specific benefit plan document governs in a conflict, the policy may also be applied to Medicare Advantage plans in certain instances (where there is no NCD/LCD or other Medicare guidance, the MAO may create its own coverage determinations), and UnitedHealthcare may use third-party tools such as InterQual criteria.",
+    "site_of_care_policy_link": null,
+    "medicare_advantage_precedence": null
+  },
+  "indications": [
+    {
+      "indication_id": "ankylosing_spondylitis",
+      "indication_name": "Ankylosing Spondylitis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "M08.1",
+          "description": "Juvenile ankylosing spondylitis"
+        },
+        {
+          "code": "M45.0-M45.9",
+          "description": "Ankylosing spondylitis (multiple sites, occipito-atlanto-axial, cervical, cervicothoracic, thoracic, thoracolumbar, lumbar, lumbosacral, sacral and sacrococcygeal, unspecified sites in spine)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- initial therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.mn.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Diagnosis of active ankylosing spondylitis (AS)",
+                "criticality": "critical",
+                "parameters": {
+                  "severity": "active"
+                },
+                "chart_fact_key": "diagnosis_ankylosing_spondylitis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Ankylosing Spondylitis (Medically Necessary) / Initial (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Meets ONE of the following (a, b or c)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "ankylosing_spondylitis.mn.init.nsaid_two_trial",
+                    "criterion_type": "step_therapy",
+                    "description": "History of failure to two NSAIDs (e.g., ibuprofen, naproxen) at the maximally indicated doses, each used for at least 4 weeks, unless contraindicated or clinically significant adverse effects are experienced",
+                    "criticality": "critical",
+                    "parameters": {
+                      "min_agents_tried": 2,
+                      "example_agents": [
+                        "ibuprofen",
+                        "naproxen"
+                      ],
+                      "min_trial_days": 28,
+                      "at_max_dose_required": true,
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true
+                    },
+                    "chart_fact_key": "two_rx_nsaids_failed",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Ankylosing Spondylitis (Medically Necessary) / Initial (2) first bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "ankylosing_spondylitis.mn.init.prior_targeted_immunomodulator",
+                    "criterion_type": "step_therapy",
+                    "description": "Patient has been previously treated with a systemic targeted immunomodulator FDA-approved for the treatment of ankylosing spondylitis [e.g., adalimumab, Bimzelx (bimekizumab-bkzx), Cimzia (certolizumab), Cosentyx (secukinumab), Enbrel (etanercept), Olumiant (baricitinib), Orencia (abatacept), Rinvoq (upadacitinib), Taltz (ixekizumab), Xeljanz (tofacitinib)]",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_agents": [
+                        "adalimumab",
+                        "Bimzelx (bimekizumab-bkzx)",
+                        "Cimzia (certolizumab)",
+                        "Cosentyx (secukinumab)",
+                        "Enbrel (etanercept)",
+                        "Olumiant (baricitinib)",
+                        "Orencia (abatacept)",
+                        "Rinvoq (upadacitinib)",
+                        "Taltz (ixekizumab)",
+                        "Xeljanz (tofacitinib)"
+                      ],
+                      "list_is_examples_only": true,
+                      "fda_approved_for": "ankylosing spondylitis",
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_excuses_trial": false
+                    },
+                    "chart_fact_key": "prior_systemic_targeted_immunomodulator",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Ankylosing Spondylitis (Medically Necessary) / Initial (2) second bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "ankylosing_spondylitis.mn.init.currently_on_simponi_aria",
+                    "criterion_type": "currently_on_drug",
+                    "description": "Patient is currently on Simponi Aria",
+                    "criticality": "critical",
+                    "parameters": {
+                      "current_medication": "Simponi Aria (golimumab)"
+                    },
+                    "chart_fact_key": "currently_on_simponi_aria",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Ankylosing Spondylitis (Medically Necessary) / Initial (2) third bullet",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Simponi Aria is initiated and titrated according to US Food and Drug Administration (FDA) labeled dosing for ankylosing spondylitis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for ankylosing spondylitis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Ankylosing Spondylitis (Medically Necessary) / Initial (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Simponi Aria in combination with a systemic targeted immunomodulator [e.g., adalimumab, Bimzelx (bimekizumab-bkzx), Cimzia (certolizumab), Cosentyx (secukinumab), Enbrel (etanercept), Olumiant (baricitinib), Orencia (abatacept), Rinvoq (upadacitinib), Taltz (ixekizumab), Xeljanz (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Cimzia (certolizumab)",
+                    "Cosentyx (secukinumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Orencia (abatacept)",
+                    "Rinvoq (upadacitinib)",
+                    "Taltz (ixekizumab)",
+                    "Xeljanz (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Ankylosing Spondylitis (Medically Necessary) / Initial (4)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Ankylosing Spondylitis (Medically Necessary) / Initial (5)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- continuation of therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.mn.cont.previously_received_simponi_aria",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has previously received Simponi Aria injection for intravenous infusion",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Simponi Aria (golimumab)",
+                  "formulation": "injection for intravenous infusion"
+                },
+                "chart_fact_key": "previously_received_simponi_aria_iv",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Ankylosing Spondylitis (Medically Necessary) / Continuation (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Documentation of positive clinical response to Simponi Aria",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "ankylosing_spondylitis_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Ankylosing Spondylitis (Medically Necessary) / Continuation (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Simponi Aria dosing for ankylosing spondylitis is in accordance with the FDA labeled dosing",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for ankylosing spondylitis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Ankylosing Spondylitis (Medically Necessary) / Continuation (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "ankylosing_spondylitis.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Simponi Aria in combination with a systemic targeted immunomodulator [e.g., adalimumab, Bimzelx (bimekizumab-bkzx), Cimzia (certolizumab), Cosentyx (secukinumab), Enbrel (etanercept), Olumiant (baricitinib), Orencia (abatacept), Rinvoq (upadacitinib), Taltz (ixekizumab), Xeljanz (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Cimzia (certolizumab)",
+                    "Cosentyx (secukinumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Orencia (abatacept)",
+                    "Rinvoq (upadacitinib)",
+                    "Taltz (ixekizumab)",
+                    "Xeljanz (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Ankylosing Spondylitis (Medically Necessary) / Continuation (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "psoriatic_arthritis",
+      "indication_name": "Psoriatic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "L40.50-L40.59",
+          "description": "Arthropathic psoriasis (unspecified; distal interphalangeal; arthritis mutilans; psoriatic spondylitis; juvenile; other)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist",
+        "dermatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- initial therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Diagnosis of active psoriatic arthritis (PsA)",
+                "criticality": "critical",
+                "parameters": {
+                  "severity": "active"
+                },
+                "chart_fact_key": "diagnosis_psoriatic_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 2,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Initial (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Meets ONE of the following (a, b or c)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.mn.init.methotrexate_trial",
+                    "criterion_type": "step_therapy",
+                    "description": "History of failure to a 3-month trial of methotrexate at the maximally indicated dose, unless contraindicated or clinically significant adverse effects are experienced",
+                    "criticality": "critical",
+                    "parameters": {
+                      "required_agent": "methotrexate",
+                      "min_trial_days": 90,
+                      "at_max_dose_required": true,
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true
+                    },
+                    "chart_fact_key": "methotrexate_failed_or_contraindicated",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Psoriatic Arthritis (Medically Necessary) / Initial (2) first bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.mn.init.prior_targeted_immunomodulator",
+                    "criterion_type": "step_therapy",
+                    "description": "Patient has been previously treated with a systemic targeted immunomodulator FDA-approved for the treatment of psoriatic arthritis [e.g., adalimumab, Bimzelx (bimekizumab-bkzx), Cimzia (certolizumab), Cosentyx (secukinumab), Enbrel (etanercept), Orencia (abatacept), Otezla (apremilast), Rinvoq (upadacitinib), Skyrizi (risankizumab), Taltz (ixekizumab), Tremfya (guselkumab), Xeljanz/Xeljanz XR (tofacitinib), ustekinumab]",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_agents": [
+                        "adalimumab",
+                        "Bimzelx (bimekizumab-bkzx)",
+                        "Cimzia (certolizumab)",
+                        "Cosentyx (secukinumab)",
+                        "Enbrel (etanercept)",
+                        "Orencia (abatacept)",
+                        "Otezla (apremilast)",
+                        "Rinvoq (upadacitinib)",
+                        "Skyrizi (risankizumab)",
+                        "Taltz (ixekizumab)",
+                        "Tremfya (guselkumab)",
+                        "Xeljanz/Xeljanz XR (tofacitinib)",
+                        "ustekinumab"
+                      ],
+                      "list_is_examples_only": true,
+                      "fda_approved_for": "psoriatic arthritis",
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_excuses_trial": false
+                    },
+                    "chart_fact_key": "prior_systemic_targeted_immunomodulator",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 2,
+                      "section": "Psoriatic Arthritis (Medically Necessary) / Initial (2) second bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "psoriatic_arthritis.mn.init.currently_on_simponi_aria",
+                    "criterion_type": "currently_on_drug",
+                    "description": "Patient is currently on Simponi Aria",
+                    "criticality": "critical",
+                    "parameters": {
+                      "current_medication": "Simponi Aria (golimumab)"
+                    },
+                    "chart_fact_key": "currently_on_simponi_aria",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Psoriatic Arthritis (Medically Necessary) / Initial (2) third bullet",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Simponi Aria is initiated and titrated according to US Food and Drug Administration (FDA) labeled dosing for psoriatic arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for psoriatic arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Initial (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Simponi Aria in combination with a systemic targeted immunomodulator [e.g., adalimumab, Bimzelx (bimekizumab-bkzx), Cimzia (certolizumab), Cosentyx (secukinumab), Enbrel (etanercept), Orencia (abatacept), Otezla (apremilast), Rinvoq (upadacitinib), Skyrizi (risankizumab), Taltz (ixekizumab), Tremfya (guselkumab), Xeljanz/Xeljanz XR (tofacitinib), ustekinumab] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Cimzia (certolizumab)",
+                    "Cosentyx (secukinumab)",
+                    "Enbrel (etanercept)",
+                    "Orencia (abatacept)",
+                    "Otezla (apremilast)",
+                    "Rinvoq (upadacitinib)",
+                    "Skyrizi (risankizumab)",
+                    "Taltz (ixekizumab)",
+                    "Tremfya (guselkumab)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)",
+                    "ustekinumab"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Initial (4)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with ONE of the following: a rheumatologist or a dermatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist",
+                    "dermatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Initial (5)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- continuation of therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.previously_received_simponi_aria",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has previously received Simponi Aria injection for intravenous infusion",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Simponi Aria (golimumab)",
+                  "formulation": "injection for intravenous infusion"
+                },
+                "chart_fact_key": "previously_received_simponi_aria_iv",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Continuation (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Documentation of positive clinical response to Simponi Aria",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "psoriatic_arthritis_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Continuation (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Simponi Aria dosing for psoriatic arthritis is in accordance with the FDA labeled dosing",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for psoriatic arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Continuation (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "psoriatic_arthritis.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Simponi Aria in combination with a systemic targeted immunomodulator [e.g., adalimumab, Bimzelx (bimekizumab-bkzx), Cimzia (certolizumab), Cosentyx (secukinumab), Enbrel (etanercept), Orencia (abatacept), Otezla (apremilast), Rinvoq (upadacitinib), Skyrizi (risankizumab), Taltz (ixekizumab), Tremfya (guselkumab), Xeljanz/Xeljanz XR (tofacitinib), ustekinumab] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Bimzelx (bimekizumab-bkzx)",
+                    "Cimzia (certolizumab)",
+                    "Cosentyx (secukinumab)",
+                    "Enbrel (etanercept)",
+                    "Orencia (abatacept)",
+                    "Otezla (apremilast)",
+                    "Rinvoq (upadacitinib)",
+                    "Skyrizi (risankizumab)",
+                    "Taltz (ixekizumab)",
+                    "Tremfya (guselkumab)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)",
+                    "ustekinumab"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Psoriatic Arthritis (Medically Necessary) / Continuation (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "rheumatoid_arthritis",
+      "indication_name": "Rheumatoid Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "M05.A",
+          "description": "Abnormal rheumatoid factor and anti-citrullinated protein antibody with rheumatoid arthritis"
+        },
+        {
+          "code": "M05.00-M05.09",
+          "description": "Felty's syndrome (all sites)"
+        },
+        {
+          "code": "M05.20-M05.69",
+          "description": "Rheumatoid arthritis with rheumatoid factor and organ/system involvement: vasculitis (M05.2x), heart disease (M05.3x), myopathy (M05.4x), polyneuropathy (M05.5x), involvement of other organs and systems (M05.6x); all sites"
+        },
+        {
+          "code": "M05.70-M05.9",
+          "description": "Rheumatoid arthritis with rheumatoid factor without organ/systems involvement (M05.7x); other rheumatoid arthritis with rheumatoid factor (M05.8x); with rheumatoid factor, unspecified (M05.9); all sites (M05.7A and M05.8A = other specified site)"
+        },
+        {
+          "code": "M06.00-M06.0A",
+          "description": "Rheumatoid arthritis without rheumatoid factor; all sites (M06.0A = other specified site)"
+        },
+        {
+          "code": "M06.1",
+          "description": "Adult-onset Still's disease"
+        },
+        {
+          "code": "M06.20-M06.39",
+          "description": "Rheumatoid bursitis (M06.2x) and rheumatoid nodule (M06.3x); all sites"
+        },
+        {
+          "code": "M06.80-M06.9",
+          "description": "Other specified rheumatoid arthritis (M06.8x; M06.8A = other specified site) and rheumatoid arthritis, unspecified (M06.9)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- initial therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Diagnosis of moderately to severely active rheumatoid arthritis (RA)",
+                "criticality": "critical",
+                "parameters": {
+                  "severity": "moderately to severely active"
+                },
+                "chart_fact_key": "diagnosis_rheumatoid_arthritis",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 3,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "group",
+                "operator": "ANY",
+                "label": "Meets ONE of the following (a, b or c)",
+                "children": [
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.mn.init.dmard_trial",
+                    "criterion_type": "step_therapy",
+                    "description": "History of failure intolerance to a 3-month trial of one non-biologic disease modifying anti-rheumatic drug (DMARD) (e.g., methotrexate, leflunomide, sulfasalazine, hydroxychloroquine) at maximally indicated doses, unless contraindicated or clinically significant adverse effects are experienced",
+                    "criticality": "critical",
+                    "parameters": {
+                      "min_trial_days": 90,
+                      "required_prior_agents_count": 1,
+                      "example_agents": [
+                        "methotrexate",
+                        "leflunomide",
+                        "sulfasalazine",
+                        "hydroxychloroquine"
+                      ],
+                      "at_max_dose_required": true,
+                      "contraindication_excuses_trial": true,
+                      "intolerance_excuses_trial": true
+                    },
+                    "chart_fact_key": "csdmard_trial_3mo",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 3,
+                      "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (2) first bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.mn.init.prior_targeted_immunomodulator",
+                    "criterion_type": "step_therapy",
+                    "description": "Patient has been previously treated with a systemic targeted immunomodulator FDA-approved for the treatment of rheumatoid arthritis [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Orencia (abatacept), Rinvoq (upadacitinib), Xeljanz/Xeljanz XR (tofacitinib)]",
+                    "criticality": "critical",
+                    "parameters": {
+                      "example_agents": [
+                        "adalimumab",
+                        "Cimzia (certolizumab)",
+                        "Enbrel (etanercept)",
+                        "Olumiant (baricitinib)",
+                        "Orencia (abatacept)",
+                        "Rinvoq (upadacitinib)",
+                        "Xeljanz/Xeljanz XR (tofacitinib)"
+                      ],
+                      "list_is_examples_only": true,
+                      "fda_approved_for": "rheumatoid arthritis",
+                      "min_trial_days": null,
+                      "at_max_dose_required": false,
+                      "contraindication_excuses_trial": false
+                    },
+                    "chart_fact_key": "prior_systemic_targeted_immunomodulator",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (2) second bullet",
+                      "policy": null
+                    }
+                  },
+                  {
+                    "node_type": "criterion",
+                    "criterion_id": "rheumatoid_arthritis.mn.init.currently_on_simponi_aria",
+                    "criterion_type": "currently_on_drug",
+                    "description": "Patient is currently on Simponi Aria",
+                    "criticality": "critical",
+                    "parameters": {
+                      "current_medication": "Simponi Aria (golimumab)"
+                    },
+                    "chart_fact_key": "currently_on_simponi_aria",
+                    "fhir_resource_hint": "MedicationStatement",
+                    "documentation_examples": [],
+                    "source": {
+                      "page": 4,
+                      "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (2) third bullet",
+                      "policy": null
+                    }
+                  }
+                ]
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Simponi Aria is initiated and titrated according to US Food and Drug Administration (FDA) labeled dosing for rheumatoid arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for rheumatoid arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Simponi Aria in combination with a systemic targeted immunomodulator [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Orencia (abatacept), Rinvoq (upadacitinib), Xeljanz/Xeljanz XR (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Cimzia (certolizumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Orencia (abatacept)",
+                    "Rinvoq (upadacitinib)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (4)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Initial (5)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- continuation of therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.previously_received_simponi_aria",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has previously received Simponi Aria injection for intravenous infusion",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Simponi Aria (golimumab)",
+                  "formulation": "injection for intravenous infusion"
+                },
+                "chart_fact_key": "previously_received_simponi_aria_iv",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Continuation (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Documentation of positive clinical response to Simponi Aria",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "rheumatoid_arthritis_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Continuation (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Simponi Aria dosing for rheumatoid arthritis is in accordance with the FDA labeled dosing",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for rheumatoid arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Continuation (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "rheumatoid_arthritis.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Simponi Aria in combination with a systemic targeted immunomodulator [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Orencia (abatacept), Rinvoq (upadacitinib), Xeljanz/Xeljanz XR (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Cimzia (certolizumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Orencia (abatacept)",
+                    "Rinvoq (upadacitinib)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Rheumatoid Arthritis (Medically Necessary) / Continuation (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "indication_id": "polyarticular_jia",
+      "indication_name": "Polyarticular Juvenile Idiopathic Arthritis",
+      "coverage_status": "covered",
+      "icd10_codes": [
+        {
+          "code": "M08.00-M08.0A",
+          "description": "Unspecified juvenile rheumatoid arthritis (by site; M08.0A = other specified site)"
+        },
+        {
+          "code": "M08.20-M08.2A",
+          "description": "Juvenile rheumatoid arthritis with systemic onset (by site; M08.2A = other specified site)"
+        },
+        {
+          "code": "M08.3",
+          "description": "Juvenile rheumatoid polyarthritis (seronegative)"
+        },
+        {
+          "code": "M08.80-M08.89",
+          "description": "Other juvenile arthritis (by site)"
+        },
+        {
+          "code": "M08.90-M08.9A",
+          "description": "Juvenile arthritis, unspecified (by site; M08.9A = other specified site)"
+        }
+      ],
+      "prescriber_specialties_accepted": [
+        "rheumatologist"
+      ],
+      "criteria_sets": [
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "initial",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- initial therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.diagnosis",
+                "criterion_type": "diagnosis",
+                "description": "Diagnosis of moderately to severely active polyarticular juvenile idiopathic arthritis (PJIA)",
+                "criticality": "critical",
+                "parameters": {
+                  "severity": "moderately to severely active"
+                },
+                "chart_fact_key": "diagnosis_pjia",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Polyarticular JIA (Medically Necessary) / Initial (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Simponi Aria is initiated and titrated according to U.S. Food and Drug Administration (FDA) labeled dosing for polyarticular juvenile idiopathic arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for polyarticular juvenile idiopathic arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Polyarticular JIA (Medically Necessary) / Initial (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Simponi Aria in combination with a systemic targeted immunomodulator [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Orencia (abatacept), Rinvoq (upadacitinib), Xeljanz/Xeljanz XR (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Cimzia (certolizumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Orencia (abatacept)",
+                    "Rinvoq (upadacitinib)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Polyarticular JIA (Medically Necessary) / Initial (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.init.prescriber_specialty",
+                "criterion_type": "prescriber_specialty",
+                "description": "Prescribed by or in consultation with a rheumatologist",
+                "criticality": "critical",
+                "parameters": {
+                  "accepted_specialties": [
+                    "rheumatologist"
+                  ]
+                },
+                "chart_fact_key": "prescriber_specialty",
+                "fhir_resource_hint": "Practitioner",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Polyarticular JIA (Medically Necessary) / Initial (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "tier": "medically_necessary",
+          "therapy_phase": "continuation",
+          "auth_duration_months": 12,
+          "auth_duration_unit": "months",
+          "root": {
+            "node_type": "group",
+            "operator": "ALL",
+            "label": "Medically necessary -- continuation of therapy, ALL of the following",
+            "children": [
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.previously_received_simponi_aria",
+                "criterion_type": "currently_on_drug",
+                "description": "Patient has previously received Simponi Aria injection for intravenous infusion",
+                "criticality": "critical",
+                "parameters": {
+                  "current_medication": "Simponi Aria (golimumab)",
+                  "formulation": "injection for intravenous infusion"
+                },
+                "chart_fact_key": "previously_received_simponi_aria_iv",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Polyarticular JIA (Medically Necessary) / Continuation (1)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.positive_response",
+                "criterion_type": "positive_clinical_response",
+                "description": "Documentation of positive clinical response",
+                "criticality": "critical",
+                "parameters": null,
+                "chart_fact_key": "polyarticular_jia_responding_to_therapy",
+                "fhir_resource_hint": "Condition",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Polyarticular JIA (Medically Necessary) / Continuation (2)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.dosing",
+                "criterion_type": "dosing_per_fda_label",
+                "description": "Simponi Aria is dosed according to FDA labeled dosing for polyarticular juvenile idiopathic arthritis",
+                "criticality": "critical",
+                "parameters": {
+                  "reference": "FDA labeled dosing for polyarticular juvenile idiopathic arthritis",
+                  "dose_values_in_policy": false
+                },
+                "chart_fact_key": "dosing_per_fda_label",
+                "fhir_resource_hint": "MedicationRequest",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Polyarticular JIA (Medically Necessary) / Continuation (3)",
+                  "policy": null
+                }
+              },
+              {
+                "node_type": "criterion",
+                "criterion_id": "polyarticular_jia.mn.cont.combination_exclusion",
+                "criterion_type": "combination_exclusion",
+                "description": "Patient is not receiving Simponi Aria in combination with a systemic targeted immunomodulator [e.g., adalimumab, Cimzia (certolizumab), Enbrel (etanercept), Olumiant (baricitinib), Orencia (abatacept), Rinvoq (upadacitinib), Xeljanz/Xeljanz XR (tofacitinib)] for treatment of the same indication",
+                "criticality": "critical",
+                "parameters": {
+                  "excluded_drugs": [
+                    "adalimumab",
+                    "Cimzia (certolizumab)",
+                    "Enbrel (etanercept)",
+                    "Olumiant (baricitinib)",
+                    "Orencia (abatacept)",
+                    "Rinvoq (upadacitinib)",
+                    "Xeljanz/Xeljanz XR (tofacitinib)"
+                  ],
+                  "excluded_classes": [
+                    "systemic targeted immunomodulator"
+                  ],
+                  "list_is_examples_only": true,
+                  "same_indication_scope": true
+                },
+                "chart_fact_key": "concurrent_immunomodulator_exclusion",
+                "fhir_resource_hint": "MedicationStatement",
+                "documentation_examples": [],
+                "source": {
+                  "page": 4,
+                  "section": "Polyarticular JIA (Medically Necessary) / Continuation (4)",
+                  "policy": null
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "exclusions": [],
+  "review": {
+    "reviewer": null,
+    "review_date": null,
+    "confidence": null,
+    "notes": "Manually extracted 2026-12-13 from the UnitedHealthcare Commercial Medical Benefit Drug Policy for Simponi Aria IV (2026D0051S; by user request, not run through extract_generic.py). Flags for human review: (1) TIER: each indication has TWO blocks, 'Simponi Aria is proven for...' and 'Simponi Aria is medically necessary for...'. Only the 'medically necessary' blocks are encoded, because the example records only use tier 'medically_necessary' and that block holds the real gating criteria (same choice as the Cimzia/UHC and Orencia/UHC records; please confirm). The proven-only blocks have no step therapy or specialist requirement, EXCEPT rheumatoid arthritis: its 'proven' initial block requires ONE of (receiving concurrent therapy with methotrexate) or (history of contraindication or intolerance to methotrexate), and that methotrexate requirement is NOT repeated in the RA 'medically necessary' block, so it is not in this record. Please confirm whether it should be added. (2) BENEFIT TYPE: 'medical' (title 'Medical Benefit Drug Policy', IV infusion, HCPCS J1602). The policy says Simponi for self-administered subcutaneous injection is obtained under the PHARMACY benefit unless the member's plan documents say otherwise (exception: UnitedHealthcare of California plans with a delegated provider group, where it may be medical); that product is not covered by this document. (3) LINE OF BUSINESS: this policy applies to UnitedHealthcare Commercial (the header says 'Commercial', not 'Commercial and Individual Exchange' as the Orencia/UHC policy does), so 'commercial' is accurate. (4) FOUR indications: ankylosing spondylitis, psoriatic arthritis, rheumatoid arthritis, polyarticular JIA. No 'unproven and not medically necessary' list is printed, so exclusions is empty. Simponi (subcutaneous) ulcerative colitis appears only in the FDA section as informational text. (5) ICD-10 CODES ARE BUCKETS, per request. The policy prints ONE combined table of 405 codes with no mapping to indications; each code family was assigned to the indication it names and stored as a range, and a script check confirmed every printed code falls in exactly one bucket. Judgment calls: M08.1 (juvenile ankylosing spondylitis) and M45.0-M45.9 are bucketed under ankylosing spondylitis (the table prints M08.1 just before the M45 codes; Cimzia/UHC put M08.1 under polyarticular JIA -- please confirm); M45.5 is printed out of order (before M45.0) but falls in the M45.0-M45.9 range. The table has no M05.1x or M06.4 codes. Letter-suffix codes (M05.7A, M05.8A, M06.0A, M06.8A, M08.0A, M08.2A, M08.9A) are included at the end of their ranges in ICD tabular order. Bucket descriptions are short labels written from the PDF's own code descriptions. (6) COMBINATION EXCLUSION: each indication has its own printed 'e.g.' list (AS 10 drugs, PsA 13, RA 7, pJIA 7), so list_is_examples_only is true and excluded_classes is 'systemic targeted immunomodulator'; same_indication_scope is true ('for treatment of the same indication'). The AS list prints 'Xeljanz (tofacitinib)' while the PsA, RA and pJIA lists print 'Xeljanz/Xeljanz XR (tofacitinib)'. Orencia (abatacept) and Cimzia appear in these lists. (7) STEPS (ONE of a, b or c): AS = failure to two NSAIDs at maximally indicated doses, each used for at least 4 weeks (min_trial_days 28; examples ibuprofen, naproxen; unless contraindicated or clinically significant adverse effects), OR previously treated with a systemic targeted immunomodulator FDA-approved for AS (10-drug list), OR currently on Simponi Aria. PsA = failure to a 3-month methotrexate trial at the maximally indicated dose (min_trial_days 90), OR previous systemic targeted immunomodulator for PsA (13-drug list), OR currently on Simponi Aria. RA = the policy literally prints 'History of failure intolerance to a 3-month trial of one non-biologic DMARD' (a missing 'or'; copied as printed and read as failure or intolerance), OR previous systemic targeted immunomodulator for RA (7-drug list), OR currently on Simponi Aria. pJIA has NO step therapy requirement in the medically necessary block. (8) PRESCRIBER: AS, RA and pJIA initial = rheumatologist; PsA initial = rheumatologist or dermatologist. No prescriber requirement is printed for continuation. (9) DOSING: only 'initiated and titrated according to FDA labeled dosing' / 'dosing ... in accordance with the FDA labeled dosing' (no dose numbers, dose_values_in_policy false), marked critical because it is a numbered criterion. Continuation wording differs slightly: AS, PsA and RA continuation say 'Simponi Aria dosing for <indication> is in accordance with the FDA labeled dosing' and 'positive clinical response to Simponi Aria'; pJIA says 'Simponi Aria is dosed according to FDA labeled dosing for polyarticular juvenile idiopathic arthritis' and 'positive clinical response'; each is kept as printed. (10) CONTINUATION: every indication requires 'Patient has previously received Simponi Aria injection for intravenous infusion', documented positive clinical response, FDA-label dosing, no combination with a systemic targeted immunomodulator, and reauthorization 'no more than 12 months'. All initial approvals are 'no more than 12 months'; recorded as 12 months. There is no age requirement, ulcerative colitis rule or 'unable to self-administer' attestation. (11) POLICY HISTORY: the 03/01/2026 revision replaced 'targeted immunomodulator' with 'systemic targeted immunomodulator' and updated the example lists for AS, PsA, RA and pJIA. Archived previous policy version is 2025D0051R (stored in predecessor_policy_number). related_policies has the two policy titles printed on page 1; no links were captured, so site_of_care_policy_link is null. (12) New chart_fact_keys: previously_received_simponi_aria_iv, currently_on_simponi_aria. No new criterion types, FHIR hints or parameter fields compared with the earlier records. Manufacturer (Janssen Biotech) comes from the prescribing-information reference on page 16, not from the policy body. (13) Page numbers in source.page are pages of the uploaded 18-page PDF (page where the criterion text begins). Second-pass recheck performed 2026-12-13 against the full PDF text: every criterion in the 4 medically-necessary blocks (initial and continuation), every drug example list (AS 10, PsA 13, RA 7, pJIA 7 drugs), the 405 printed ICD-10 codes (each in exactly one bucket) and the page citations were confirmed (counts matched: 4 prescriber requirements, 8 twelve-month durations, 8 previously-received criteria, 8 combination exclusions, 8 dosing criteria). No corrections were needed. Requires human review before activation; not run through verify_record().",
+    "golden_cases_added": 0,
+    "auto_flags": []
+  }
+}
